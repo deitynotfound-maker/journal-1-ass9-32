@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Журнал группы 1-АСС9-32</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1e222b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a303c;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --gray: #94a3b8;
+      --gray-bg: rgba(148, 163, 184, 0.14);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    body.light {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dce3ec;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --gray: #475569;
+      --gray-bg: #f1f5f9;
+      --yellow: #ca8a04;
+      --yellow-bg: #fef9c3;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      padding-bottom: 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    button:hover {
+      background: var(--card-2);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 16px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tabs button {
+      border: none;
+      background: transparent;
+      padding: 9px 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .nav-tabs button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tabs button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--card-2);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .login-box {
+      max-width: 400px;
+      margin: 40px auto;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group select,
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-item .val {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .stat-item .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .row-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-main {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .row-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .row-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .row-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .st-present { background: var(--green-bg); color: var(--green); border-color: rgba(34, 197, 94, 0.3); }
+    .st-absent  { background: var(--gray-bg);  color: var(--gray);  border-color: rgba(148, 163, 184, 0.3); }
+    .st-sick    { background: var(--yellow-bg);color: var(--yellow);border-color: rgba(234, 179, 8, 0.3); }
+    .st-truant  { background: var(--red-bg);   color: var(--red);   border-color: rgba(239, 68, 68, 0.3); }
+
+    .code-pill {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    .big-code-box {
+      font-family: monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+      user-select: all;
+    }
+
+    .room-badge {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .chart-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .pie-chart {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pie-hole {
+      position: absolute;
+      inset: 26px;
+      background: var(--card);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pie-hole strong {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .appeal-card {
+      border-left: 3px solid var(--red);
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .footer-ver {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+  <!-- МОДАЛКА ДОБАВЛЕНИЯ ПРОФИЛЯ -->
+  <div id="addStudentModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h2 style="margin-bottom: 6px;">Создать новый профиль</h2>
+      <p class="sub" style="margin-bottom: 12px;">После создания на экране сразу появится сгенерированный 9-значный код для входа.</p>
+      <div class="form-group">
+        <label>Фамилия и Имя (или ФИО)</label>
+        <input type="text" id="newStudentNameInput" placeholder="Например: Иванов Иван Иванович" />
+      </div>
+      <div class="form-group">
+        <label>Роль в системе</label>
+        <select id="newProfileRoleSelect">
+          <option value="student">Студент</option>
+          <option value="curator">Куратор</option>
+          <option value="deputy">Заместитель старосты</option>
+          <option value="head">Староста</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button id="cancelAddStudentBtn">Отмена</button>
+        <button class="primary" id="confirmAddStudentBtn">Создать профиль</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ПОКАЗА СГЕНЕРИРОВАННОГО КОДА -->
+  <div id="generatedCodeModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h2 style="margin-bottom: 6px;" id="genModalTitle">Профиль создан</h2>
+      <p class="sub" id="genModalSubtitle">Передайте этот 9-значный код пользователю для первого входа:</p>
+      <div class="big-code-box" id="genModalCodeValue"></div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button id="copyGenCodeBtn">Скопировать код</button>
+        <button class="primary" id="closeGenCodeModalBtn">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА МАССОВОГО ДОБАВЛЕНИЯ СПИСКОМ -->
+  <div id="bulkAddModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h2 style="margin-bottom: 6px;">Добавить студентов списком</h2>
+      <p class="sub" style="margin-bottom: 12px;">Вставьте фамилии и имена — каждого студента с новой строки. Для каждого сгенерируется свой 9-значный код (увидите их в списке группы).</p>
+      <div class="form-group">
+        <textarea id="bulkStudentsTextarea" rows="8" placeholder="Иванов Иван&#10;Петров Пётр"></textarea>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button id="cancelBulkAddBtn">Отмена</button>
+        <button class="primary" id="confirmBulkAddBtn">Добавить всех</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОБАВЛЕНИЯ УЧИТЕЛЯ -->
+  <div id="addTeacherModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h2 style="margin-bottom: 6px;">Добавить преподавателя</h2>
+      <p class="sub" style="margin-bottom: 12px;">Укажите полные ФИО, название предмета и номер кабинета.</p>
+      <div class="form-group">
+        <label>Фамилия Имя Отчество</label>
+        <input type="text" id="newTeacherName" placeholder="Смирнов Алексей Викторович" />
+      </div>
+      <div class="form-group">
+        <label>Предмет</label>
+        <input type="text" id="newTeacherSubject" placeholder="Операционные системы" />
+      </div>
+      <div class="form-group">
+        <label>Кабинет</label>
+        <input type="text" id="newTeacherRoom" placeholder="304" />
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button id="cancelAddTeacherBtn">Отмена</button>
+        <button class="primary" id="confirmAddTeacherBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ИМЕННОЙ СТАТИСТИКИ СТУДЕНТА -->
+  <div id="studentStatsModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h2 id="modalStudentName" style="margin-bottom: 4px;">Статистика студента</h2>
+      <p class="sub" id="modalStudentPeriod" style="margin-bottom: 12px;"></p>
+      <div id="modalStudentChart"></div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+        <button class="primary" id="closeStatsModalBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    const hostGstatic = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+    const { initializeApp } = await import(hostGstatic + "firebase-app.js");
+    const { getDatabase, ref, onValue, set, update } = await import(hostGstatic + "firebase-database.js");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQn-u9oaoy00A3XmCPgMkW1mqe",
+      authDomain: "group-journalbase." + "firebaseapp.com",
+      databaseURL: "https://group-journalbase-default-rtdb." + "europe-west1.firebasedatabase.app",
+      projectId: "group-journalbase",
+      storageBucket: "group-journalbase." + "firebasestorage.app",
+      messagingSenderId: "398367190898",
+      appId: "1:398367190898:web:413c0da3fb13b9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const rootRef = ref(db, "journal_1_ass9_32");
+
+    function generate9CharCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+      let res = "";
+      for (let i = 0; i < 9; i++) {
+        res += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return res;
+    }
+
+    const STATUSES = [
+      { key: "present", label: "Присутствует", cls: "st-present", color: "#22c55e" },
+      { key: "absent",  label: "Не присутствует", cls: "st-absent", color: "#94a3b8" },
+      { key: "sick",    label: "Болеет", cls: "st-sick", color: "#eab308" },
+      { key: "truant",  label: "Без причины", cls: "st-truant", color: "#ef4444" }
+    ];
+
+    const ROLE_NAMES = {
+      dev: "Разработчик / Староста",
+      curator: "Куратор",
+      head: "Староста",
+      deputy: "Заместитель старосты",
+      student: "Студент"
+    };
+
+    const DEFAULT_DATA = {
+      users: {
+        "st_dev_artem": {
+          name: "Шамрай Артём",
+          role: "dev",
+          pin: "error404waves",
+          firstLogin: false
+        }
+      },
+      teachers: {},
+      attendance: {},
+      appeals: {},
+      settings: {
+        tgToken: "9008298364:AAGZkyYzf-SaBMZ1-diBlG3mpVPGhKvhie8",
+        tgChatId: "8286819751",
+        appVersion: "Версия 1.0 — Журнал группы 1-АСС9-32"
+      }
+    };
+
+    let dbData = null;
+    let currentUserId = localStorage.getItem("journal_user_id") || null;
+    let currentArchivePeriod = "week";
+    let devStudentPreview = false;
+
+    const todayStr = new Date().toISOString().split("T")[0];
+
+    if (localStorage.getItem("journal_theme") === "light") {
+      document.body.classList.add("light");
+    }
+    document.getElementById("toggleThemeBtn").onclick = () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("journal_theme", document.body.classList.contains("light") ? "light" : "dark");
+    };
+
+    async function sendTelegramNotification(text) {
+      const token = dbData?.settings?.tgToken;
+      const chatId = dbData?.settings?.tgChatId;
+      if (!token || !chatId) return;
+      try {
+        const tgUrl = "https://api.telegram." + "org/bot" + token + "/sendMessage";
+        await fetch(tgUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text })
+        });
+      } catch (e) {
+        console.error("Ошибка Telegram:", e);
+      }
+    }
+
+    function showGeneratedCodeModal(title, name, roleLabel, code) {
+      document.getElementById("genModalTitle").textContent = title;
+      document.getElementById("genModalSubtitle").textContent = `${name} (${roleLabel}) — передайте этот 9-значный код для входа:`;
+      document.getElementById("genModalCodeValue").textContent = code;
+      document.getElementById("generatedCodeModal").classList.remove("hidden");
+    }
+
+    document.getElementById("copyGenCodeBtn").onclick = () => {
+      const code = document.getElementById("genModalCodeValue").textContent;
+      navigator.clipboard.writeText(code).then(() => alert("Код скопирован: " + code));
+    };
+
+    document.getElementById("closeGenCodeModalBtn").onclick = () => {
+      document.getElementById("generatedCodeModal").classList.add("hidden");
+    };
+
+    onValue(rootRef, (snap) => {
+      if (!snap.exists()) {
+        set(rootRef, DEFAULT_DATA);
+        return;
+      }
+      dbData = snap.val();
+      if (!dbData.attendance) dbData.attendance = {};
+      if (!dbData.appeals) dbData.appeals = {};
+      if (!dbData.teachers) dbData.teachers = {};
+      if (!dbData.settings) dbData.settings = DEFAULT_DATA.settings;
+
+      populateLoginSelect();
+      if (currentUserId && dbData.users && dbData.users[currentUserId]) {
+        renderApp();
+      } else {
+        showLogin();
+      }
+    });
+
+    function populateLoginSelect() {
+      const select = document.getElementById("loginUserSelect");
+      const prevVal = select.value;
+      select.innerHTML = "";
+
+      const entries = Object.entries(dbData.users || {}).sort((a, b) => {
+        if (a[1].role === "curator") return -1;
+        if (b[1].role === "curator") return 1;
+        return a[1].name.localeCompare(b[1].name, "ru");
+      });
+
+      entries.forEach(([id, u]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = u.role === "curator" ? `${u.name} (Куратор)` : u.name;
+        select.appendChild(opt);
+      });
+
+      if (prevVal && dbData.users[prevVal]) select.value = prevVal;
+    }
+
+    function showLogin() {
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("appView").classList.add("hidden");
+    }
+
+    document.getElementById("loginSubmitBtn").onclick = () => {
+      const uid = document.getElementById("loginUserSelect").value;
+      const pin = document.getElementById("loginPinInput").value.trim();
+      const user = dbData?.users?.[uid];
+
+      if (!user) return;
+      if (pin !== String(user.pin)) {
+        alert("Неверный код доступа");
+        return;
+      }
+
+      currentUserId = uid;
+      devStudentPreview = false;
+      localStorage.setItem("journal_user_id", uid);
+      document.getElementById("loginPinInput").value = "";
+
+      if (user.firstLogin) {
+        document.getElementById("firstLoginModal").classList.remove("hidden");
+      }
+      renderApp();
+    };
+
+    document.getElementById("keepDefaultPinBtn").onclick = () => {
+      update(ref(db, `journal_1_ass9_32/users/${currentUserId}`), { firstLogin: false });
+      document.getElementById("firstLoginModal").classList.add("hidden");
+    };
+
+    document.getElementById("setFirstPinBtn").onclick = () => {
+      const newPin = document.getElementById("firstLoginNewPin").value.trim();
+      if (!newPin) return alert("Введите новый код");
+      update(ref(db, `journal_1_ass9_32/users/${currentUserId}`), {
+        pin: newPin,
+        firstLogin: false
+      });
+      document.getElementById("firstLoginNewPin").value = "";
+      document.getElementById("firstLoginModal").classList.add("hidden");
+      alert("Новый код сохранён");
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      currentUserId = null;
+      devStudentPreview = false;
+      localStorage.removeItem("journal_user_id");
+      showLogin();
+    };
+
+    function isManagement(role) {
+      return role === "dev" || role === "curator" || role === "head" || role === "deputy";
+    }
+
+    function isTopAdmin(role) {
+      return role === "dev" || role === "curator";
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tabs button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+    }
+
+    document.querySelectorAll(".nav-tabs button").forEach(btn => {
+      btn.onclick = () => activateTab(btn.dataset.tab);
+    });
+    function renderApp() {
+      const user = dbData.users[currentUserId];
+      if (!user) return showLogin();
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("currentUserInfo").textContent = user.name + " — " + ROLE_NAMES[user.role];
+      document.getElementById("versionFooterText").textContent = dbData.settings.appVersion || "";
+
+      const adminNav = document.getElementById("adminNav");
+      const studentNav = document.getElementById("studentNav");
+      const devBanner = document.getElementById("devPreviewBanner");
+
+      const effectiveStudentMode = (user.role === "student") || (user.role === "dev" && devStudentPreview);
+      devBanner.classList.toggle("hidden", !(user.role === "dev" && devStudentPreview));
+
+      if (!effectiveStudentMode && isManagement(user.role)) {
+        adminNav.classList.remove("hidden");
+        studentNav.classList.add("hidden");
+        document.getElementById("telegramSettingsCard").classList.remove("hidden");
+        document.getElementById("openAddTeacherBtn").classList.remove("hidden");
+        document.getElementById("devToolsCard").classList.toggle("hidden", user.role !== "dev");
+
+        const activeBtn = adminNav.querySelector("button.active");
+        const targetTab = activeBtn ? activeBtn.dataset.tab : "tabGroup";
+        activateTab(targetTab === "tabStudentHome" ? "tabGroup" : targetTab);
+
+        renderGroupTab(user);
+        renderTodayTab(user);
+        renderArchiveTab();
+      } else {
+        adminNav.classList.add("hidden");
+        studentNav.classList.remove("hidden");
+        document.getElementById("telegramSettingsCard").classList.add("hidden");
+        document.getElementById("openAddTeacherBtn").classList.add("hidden");
+        document.getElementById("devToolsCard").classList.add("hidden");
+
+        const activeBtn = studentNav.querySelector("button.active");
+        const targetTab = activeBtn ? activeBtn.dataset.tab : "tabStudentHome";
+        activateTab(["tabStudentHome", "tabTeachers", "tabSettings"].includes(targetTab) ? targetTab : "tabStudentHome");
+
+        renderStudentHome(user);
+      }
+
+      renderTeachersTab(!effectiveStudentMode && isManagement(user.role));
+
+      document.getElementById("tgBotToken").value = dbData.settings.tgToken || "";
+      document.getElementById("tgChatId").value = dbData.settings.tgChatId || "";
+      document.getElementById("appVersionInput").value = dbData.settings.appVersion || "";
+    }
+
+    function getStudentsArray() {
+      return Object.entries(dbData.users || {})
+        .filter(([_, u]) => u.role !== "curator")
+        .sort((a, b) => a.at(1).name.localeCompare(b.at(1).name, "ru"));
+    }
+    function renderGroupTab(currentUser) {
+      const allUsers = Object.entries(dbData.users || {}).sort((a, b) => {
+        if (a.at(1).role === "curator") return -1;
+        if (b.at(1).role === "curator") return 1;
+        return a.at(1).name.localeCompare(b.at(1).name, "ru");
+      });
+
+      document.getElementById("totalGroupCount").textContent = "Всего профилей: " + allUsers.length;
+      const list = document.getElementById("groupRosterList");
+      list.innerHTML = "";
+
+      allUsers.forEach(([id, u], idx) => {
+        const row = document.createElement("div");
+        row.className = "row-item";
+
+        const info = document.createElement("div");
+        info.className = "row-main";
+
+        const title = document.createElement("div");
+        title.className = "row-title";
+        title.textContent = (idx + 1) + ". " + u.name;
+
+        const meta = document.createElement("div");
+        meta.className = "row-meta";
+        meta.textContent = "Роль: " + ROLE_NAMES[u.role] + " | " + (u.firstLogin ? "Стартовый код: " : "Личный пароль задан");
+
+        if (u.firstLogin) {
+          const pill = document.createElement("span");
+          pill.className = "code-pill";
+          pill.textContent = u.pin;
+          meta.appendChild(pill);
+        }
+
+        info.append(title, meta);
+
+        const controls = document.createElement("div");
+        controls.className = "row-controls";
+
+        if (u.firstLogin) {
+          const copyCodeBtn = document.createElement("button");
+          copyCodeBtn.textContent = "Копировать код";
+          copyCodeBtn.onclick = () => {
+            navigator.clipboard.writeText(u.pin).then(() => alert("Код для " + u.name + " скопирован: " + u.pin));
+          };
+          controls.appendChild(copyCodeBtn);
+        }
+
+        if (isTopAdmin(currentUser.role) && u.role !== "dev") {
+          const roleSelect = document.createElement("select");
+          [
+            ["student", "Студент"],
+            ["deputy", "Зам. старосты"],
+            ["head", "Староста"],
+            ["curator", "Куратор"]
+          ].forEach(([val, lbl]) => {
+            const opt = document.createElement("option");
+            opt.value = val;
+            opt.textContent = lbl;
+            roleSelect.appendChild(opt);
+          });
+          roleSelect.value = u.role;
+          roleSelect.onchange = () => {
+            update(ref(db, "journal_1_ass9_32/users/" + id), { role: roleSelect.value });
+          };
+          controls.appendChild(roleSelect);
+        }
+
+        const canResetThisUser = (u.role !== "dev" && u.role !== "curator") || currentUser.role === "dev";
+        if (canResetThisUser) {
+          const resetBtn = document.createElement("button");
+          resetBtn.textContent = "Сбросить код";
+          resetBtn.onclick = () => {
+            const newCode = generate9CharCode();
+            if (confirm("Сбросить пароль для " + u.name + " и сгенерировать новый 9-значный код?")) {
+              update(ref(db, "journal_1_ass9_32/users/" + id), { pin: newCode, firstLogin: true });
+              showGeneratedCodeModal("Код доступа обновлён", u.name, ROLE_NAMES[u.role], newCode);
+            }
+          };
+          controls.appendChild(resetBtn);
+        }
+
+        if (isTopAdmin(currentUser.role) && u.role !== "dev") {
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger";
+          delBtn.textContent = "Удалить";
+          delBtn.onclick = () => {
+            if (confirm("Удалить профиль " + u.name + "?")) {
+              set(ref(db, "journal_1_ass9_32/users/" + id), null);
+            }
+          };
+          controls.appendChild(delBtn);
+        }
+
+        row.append(info, controls);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("openAddStudentBtn").onclick = () => document.getElementById("addStudentModal").classList.remove("hidden");
+    document.getElementById("cancelAddStudentBtn").onclick = () => document.getElementById("addStudentModal").classList.add("hidden");
+    document.getElementById("confirmAddStudentBtn").onclick = () => {
+      const name = document.getElementById("newStudentNameInput").value.trim();
+      const role = document.getElementById("newProfileRoleSelect").value;
+      if (!name) return alert("Введите фамилию и имя");
+      const newId = (role === "curator" ? "cur_" : "st_") + Date.now();
+      const generatedPin = generate9CharCode();
+      set(ref(db, "journal_1_ass9_32/users/" + newId), { name, role, pin: generatedPin, firstLogin: true });
+      document.getElementById("newStudentNameInput").value = "";
+      document.getElementById("addStudentModal").classList.add("hidden");
+      showGeneratedCodeModal("Профиль создан", name, ROLE_NAMES[role], generatedPin);
+    };
+
+    document.getElementById("openBulkAddBtn").onclick = () => document.getElementById("bulkAddModal").classList.remove("hidden");
+    document.getElementById("cancelBulkAddBtn").onclick = () => document.getElementById("bulkAddModal").classList.add("hidden");
+    document.getElementById("confirmBulkAddBtn").onclick = () => {
+      const lines = document.getElementById("bulkStudentsTextarea").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (lines.length === 0) return alert("Список пуст");
+      const updates = {};
+      lines.forEach((name, index) => {
+        updates["journal_1_ass9_32/users/st_" + Date.now() + "_" + index] = { name, role: "student", pin: generate9CharCode(), firstLogin: true };
+      });
+      update(ref(db), updates);
+      document.getElementById("bulkStudentsTextarea").value = "";
+      document.getElementById("bulkAddModal").classList.add("hidden");
+      alert("Добавлено студентов: " + lines.length);
+    };
+    function renderTodayTab(currentUser) {
+      const students = getStudentsArray();
+      const todayRecords = dbData.attendance[todayStr] || {};
+      const list = document.getElementById("todayStudentList");
+      list.innerHTML = "";
+
+      const [y, m, d] = todayStr.split("-");
+      document.getElementById("todayDateLabel").textContent = "Дата: " + d + "." + m + "." + y;
+
+      const counts = { present: 0, absent: 0, sick: 0, truant: 0 };
+      const lists = { absent: [], sick: [], truant: [] };
+
+      students.forEach(([id, st], idx) => {
+        const statusKey = todayRecords[id] || "present";
+        const stObj = STATUSES.find(s => s.key === statusKey) || STATUSES[0];
+
+        counts[stObj.key]++;
+        if (lists[stObj.key]) lists[stObj.key].push(st.name);
+
+        const row = document.createElement("div");
+        row.className = "row-item";
+
+        const info = document.createElement("div");
+        info.className = "row-main";
+        const title = document.createElement("div");
+        title.className = "row-title";
+        title.textContent = (idx + 1) + ". " + st.name;
+        info.appendChild(title);
+
+        const btn = document.createElement("button");
+        btn.className = "badge " + stObj.cls;
+        btn.textContent = stObj.label;
+
+        btn.onclick = () => {
+          const nextIdx = (STATUSES.findIndex(s => s.key === stObj.key) + 1) % STATUSES.length;
+          const nextStatus = STATUSES[nextIdx].key;
+          set(ref(db, "journal_1_ass9_32/attendance/" + todayStr + "/" + id), nextStatus);
+
+          if (nextStatus === "truant") {
+            sendTelegramNotification("Группа 1-АСС9-32 (" + d + "." + m + "." + y + ")\nСтудент " + st.name + " отмечен как: Отсутствует без причины.\nОтметил: " + currentUser.name);
+          }
+        };
+
+        row.append(info, btn);
+        list.appendChild(row);
+      });
+
+      document.getElementById("cntPresent").textContent = counts.present;
+      document.getElementById("cntAbsent").textContent = counts.absent;
+      document.getElementById("cntSick").textContent = counts.sick;
+      document.getElementById("cntTruant").textContent = counts.truant;
+
+      const todayAppeals = dbData.appeals[todayStr] || {};
+      const appealBlock = document.getElementById("appealsAdminBlock");
+      const appealList = document.getElementById("appealsAdminList");
+      appealList.innerHTML = "";
+
+      let hasAppeals = false;
+      Object.entries(todayAppeals).forEach(([uid, userAppeals]) => {
+        const stName = dbData.users[uid]?.name || "Студент";
+        Object.values(userAppeals).forEach(item => {
+          hasAppeals = true;
+          const div = document.createElement("div");
+          div.className = "appeal-card";
+          const head = document.createElement("div");
+          head.style.cssText = "font-weight:600;font-size:0.88rem;";
+          head.textContent = stName + " (" + item.time + ")";
+          const body = document.createElement("div");
+          body.style.cssText = "font-size:0.86rem;margin-top:4px;";
+          body.textContent = item.text;
+          div.append(head, body);
+          appealList.appendChild(div);
+        });
+      });
+      appealBlock.classList.toggle("hidden", !hasAppeals);
+
+      const lines = [
+        "Дата: " + d + "." + m + "." + y + " | Группа 1-АСС9-32",
+        "Присутствуют: " + counts.present + " из " + students.length
+      ];
+      if (lists.sick.length)   lines.push("Болеют (" + lists.sick.length + "): " + lists.sick.join(", "));
+      if (lists.absent.length) lines.push("Не присутствуют (" + lists.absent.length + "): " + lists.absent.join(", "));
+      if (lists.truant.length) lines.push("Без причины (" + lists.truant.length + "): " + lists.truant.join(", "));
+      if (!lists.sick.length && !lists.absent.length && !lists.truant.length) lines.push("Все на месте.");
+      document.getElementById("reportOutput").value = lines.join("\n");
+    }
+
+    document.getElementById("markAllPresentBtn").onclick = () => {
+      const updates = {};
+      getStudentsArray().forEach(([id]) => { updates[id] = "present"; });
+      set(ref(db, "journal_1_ass9_32/attendance/" + todayStr), updates);
+    };
+
+    document.getElementById("copyReportBtn").onclick = () => {
+      navigator.clipboard.writeText(document.getElementById("reportOutput").value).then(() => alert("Отчёт скопирован"));
+    };
+
+    function renderTeachersTab(canEdit) {
+      const query = document.getElementById("teacherSearchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("teachersList");
+      listEl.innerHTML = "";
+
+      const entries = Object.entries(dbData.teachers || {})
+        .filter(([_, t]) => !query || t.name.toLowerCase().includes(query) || t.subject.toLowerCase().includes(query) || String(t.room).toLowerCase().includes(query))
+        .sort((a, b) => a.at(1).name.localeCompare(b.at(1).name, "ru"));
+
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "card";
+        empty.textContent = "Список преподавателей пока пуст или ничего не найдено.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      entries.forEach(([tid, t]) => {
+        const row = document.createElement("div");
+        row.className = "row-item";
+
+        const info = document.createElement("div");
+        info.className = "row-main";
+        const title = document.createElement("div");
+        title.className = "row-title";
+        title.textContent = t.name + " (" + t.subject + ")";
+        info.appendChild(title);
+
+        const controls = document.createElement("div");
+        controls.className = "row-controls";
+
+        const roomBadge = document.createElement("span");
+        roomBadge.className = "room-badge";
+        roomBadge.textContent = "Каб. " + t.room;
+        controls.appendChild(roomBadge);
+
+        if (canEdit) {
+          const editRoomBtn = document.createElement("button");
+          editRoomBtn.textContent = "Изменить каб.";
+          editRoomBtn.onclick = () => {
+            const nextRoom = prompt("Новый кабинет для " + t.name + " (" + t.subject + "):", t.room);
+            if (nextRoom !== null && nextRoom.trim() !== "") {
+              update(ref(db, "journal_1_ass9_32/teachers/" + tid), { room: nextRoom.trim() });
+            }
+          };
+          controls.appendChild(editRoomBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "danger";
+          delBtn.textContent = "Удалить";
+          delBtn.onclick = () => {
+            if (confirm("Удалить преподавателя " + t.name + "?")) {
+              set(ref(db, "journal_1_ass9_32/teachers/" + tid), null);
+            }
+          };
+          controls.appendChild(delBtn);
+        }
+
+        row.append(info, controls);
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("teacherSearchInput").oninput = () => {
+      const user = dbData?.users?.[currentUserId];
+      if (!user) return;
+      const effectiveStudentMode = (user.role === "student") || (user.role === "dev" && devStudentPreview);
+      renderTeachersTab(!effectiveStudentMode && isManagement(user.role));
+    };
+
+    document.getElementById("openAddTeacherBtn").onclick = () => document.getElementById("addTeacherModal").classList.remove("hidden");
+    document.getElementById("cancelAddTeacherBtn").onclick = () => document.getElementById("addTeacherModal").classList.add("hidden");
+    document.getElementById("confirmAddTeacherBtn").onclick = () => {
+      const name = document.getElementById("newTeacherName").value.trim();
+      const subject = document.getElementById("newTeacherSubject").value.trim();
+      const room = document.getElementById("newTeacherRoom").value.trim();
+      if (!name || !subject || !room) return alert("Заполните все три поля: ФИО, предмет и кабинет");
+      set(ref(db, "journal_1_ass9_32/teachers/tch_" + Date.now()), { name, subject, room });
+      document.getElementById("newTeacherName").value = "";
+      document.getElementById("newTeacherSubject").value = "";
+      document.getElementById("newTeacherRoom").value = "";
+      document.getElementById("addTeacherModal").classList.add("hidden");
+    };
+
+    document.querySelectorAll("#archivePeriodTabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#archivePeriodTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentArchivePeriod = btn.dataset.period;
+        renderArchiveTab();
+      };
+    });
+
+    function getFilteredDates(period) {
+      const allDates = Object.keys(dbData.attendance || {}).sort();
+      const now = new Date();
+      return allDates.filter(dateStr => {
+        if (period === "all") return true;
+        const diffDays = (now - new Date(dateStr)) / (1000 * 60 * 60 * 24);
+        return period === "week" ? diffDays <= 7 : diffDays <= 30;
+      });
+    }
+
+    function renderPieChart(container, counts) {
+      container.innerHTML = "";
+      const total = counts.present + counts.absent + counts.sick + counts.truant;
+      if (total === 0) {
+        const p = document.createElement("p");
+        p.className = "sub";
+        p.textContent = "За выбранный период пока нет данных.";
+        container.appendChild(p);
+        return;
+      }
+
+      const pPresent = (counts.present / total) * 100;
+      const pAbsent  = (counts.absent / total) * 100;
+      const pSick    = (counts.sick / total) * 100;
+      const s1 = pPresent, s2 = s1 + pAbsent, s3 = s2 + pSick;
+
+      const wrap = document.createElement("div");
+      wrap.className = "chart-wrap";
+
+      const pie = document.createElement("div");
+      pie.className = "pie-chart";
+      pie.style.background = "conic-gradient(#22c55e 0% " + s1 + "%, #94a3b8 " + s1 + "% " + s2 + "%, #eab308 " + s2 + "% " + s3 + "%, #ef4444 " + s3 + "% 100%)";
+
+      const hole = document.createElement("div");
+      hole.className = "pie-hole";
+      const pct = document.createElement("strong");
+      pct.textContent = Math.round(pPresent) + "%";
+      const lbl = document.createElement("span");
+      lbl.textContent = "посещ.";
+      hole.append(pct, lbl);
+      pie.appendChild(hole);
+
+      const legend = document.createElement("div");
+      legend.className = "legend";
+      [
+        ["#22c55e", "Присутствовал: " + counts.present],
+        ["#94a3b8", "Не присутствовал: " + counts.absent],
+        ["#eab308", "Болел: " + counts.sick],
+        ["#ef4444", "Без причины: " + counts.truant]
+      ].forEach(([color, text]) => {
+        const row = document.createElement("div");
+        row.className = "legend-row";
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = color;
+        const span = document.createElement("span");
+        span.textContent = text;
+        row.append(dot, span);
+        legend.appendChild(row);
+      });
+
+      wrap.append(pie, legend);
+      container.appendChild(wrap);
+    }
+
+    function renderArchiveTab() {
+      const dates = getFilteredDates(currentArchivePeriod);
+      const students = getStudentsArray();
+      const periodLabels = { week: "за неделю", month: "за месяц", all: "за всё время" };
+      document.getElementById("archiveChartTitle").textContent = "Общая статистика группы (" + periodLabels[currentArchivePeriod] + ")";
+
+      const groupCounts = { present: 0, absent: 0, sick: 0, truant: 0 };
+      const perStudentCounts = {};
+      students.forEach(([id]) => { perStudentCounts[id] = { present: 0, absent: 0, sick: 0, truant: 0 }; });
+
+      dates.forEach(d => {
+        const dayRec = dbData.attendance[d] || {};
+        students.forEach(([id]) => {
+          const st = dayRec[id] || "present";
+          groupCounts[st]++;
+          perStudentCounts[id][st]++;
+        });
+      });
+
+      renderPieChart(document.getElementById("archiveGroupChart"), groupCounts);
+
+      const list = document.getElementById("archiveStudentList");
+      list.innerHTML = "";
+
+      students.forEach(([id, st], idx) => {
+        const c = perStudentCounts[id];
+        const row = document.createElement("div");
+        row.className = "row-item";
+        row.style.cursor = "pointer";
+
+        const info = document.createElement("div");
+        info.className = "row-main";
+        const title = document.createElement("div");
+        title.className = "row-title";
+        title.textContent = (idx + 1) + ". " + st.name;
+        const meta = document.createElement("div");
+        meta.className = "row-meta";
+        meta.textContent = "Был: " + c.present + " | Не прих.: " + c.absent + " | Болел: " + c.sick + " | Без прич.: " + c.truant;
+        info.append(title, meta);
+
+        const openLbl = document.createElement("span");
+        openLbl.className = "sub";
+        openLbl.textContent = "Открыть";
+
+        row.append(info, openLbl);
+        row.onclick = () => {
+          document.getElementById("modalStudentName").textContent = st.name;
+          document.getElementById("modalStudentPeriod").textContent = "Период: " + periodLabels[currentArchivePeriod];
+          renderPieChart(document.getElementById("modalStudentChart"), c);
+          document.getElementById("studentStatsModal").classList.remove("hidden");
+        };
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("closeStatsModalBtn").onclick = () => document.getElementById("studentStatsModal").classList.add("hidden");
+
+    function renderStudentHome(user) {
+      const [y, m, d] = todayStr.split("-");
+      document.getElementById("stHomeDate").textContent = "Ваш статус на " + d + "." + m + "." + y;
+
+      const todayRecords = dbData.attendance[todayStr] || {};
+      const myStatus = todayRecords[currentUserId] || "present";
+      const stObj = STATUSES.find(s => s.key === myStatus) || STATUSES[0];
+
+      const box = document.getElementById("stHomeStatusBox");
+      box.innerHTML = "";
+      const badge = document.createElement("span");
+      badge.className = "badge " + stObj.cls;
+      badge.style.cssText = "font-size:0.95rem;padding:8px 14px;display:inline-block;";
+      badge.textContent = stObj.label;
+      box.appendChild(badge);
+
+      const appealCard = document.getElementById("stAppealFormCard");
+      if (myStatus === "truant") {
+        appealCard.classList.remove("hidden");
+        const myAppeals = dbData.appeals?.[todayStr]?.[currentUserId] || {};
+        const prevBox = document.getElementById("stPreviousAppeals");
+        prevBox.innerHTML = "";
+        Object.values(myAppeals).forEach(ap => {
+          const item = document.createElement("div");
+          item.className = "appeal-card";
+          const t = document.createElement("div");
+          t.className = "sub";
+          t.textContent = "Отправлено в " + ap.time + ":";
+          const txt = document.createElement("div");
+          txt.textContent = ap.text;
+          item.append(t, txt);
+          prevBox.appendChild(item);
+        });
+      } else {
+        appealCard.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("sendAppealBtn").onclick = () => {
+      const text = document.getElementById("stAppealInput").value.trim();
+      if (!text) return alert("Напишите текст объяснения");
+      const user = dbData.users[currentUserId];
+      const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      set(ref(db, "journal_1_ass9_32/appeals/" + todayStr + "/" + currentUserId + "/ap_" + Date.now()), { time, text });
+      sendTelegramNotification("Возражение по пропуску (1-АСС9-32)\nСтудент: " + user.name + "\nВремя: " + time + "\nПричина: " + text);
+      document.getElementById("stAppealInput").value = "";
+      alert("Сообщение отправлено куратору и старостам");
+    };
+
+    document.getElementById("savePersonalPinBtn").onclick = () => {
+      const newPin = document.getElementById("newPersonalPin").value.trim();
+      if (!newPin) return alert("Введите новый код");
+      update(ref(db, "journal_1_ass9_32/users/" + currentUserId), { pin: newPin, firstLogin: false });
+      document.getElementById("newPersonalPin").value = "";
+      alert("Личный код доступа обновлён");
+    };
+
+    document.getElementById("saveTgSettingsBtn").onclick = () => {
+      const tgToken = document.getElementById("tgBotToken").value.trim();
+      const tgChatId = document.getElementById("tgChatId").value.trim();
+      set(ref(db, "journal_1_ass9_32/settings"), { ...dbData.settings, tgToken, tgChatId });
+      alert("Настройки Telegram сохранены");
+    };
+
+    document.getElementById("enterStudentPreviewBtn").onclick = () => { devStudentPreview = true; renderApp(); };
+    document.getElementById("exitStudentPreviewBtn").onclick = () => { devStudentPreview = false; renderApp(); };
+    document.getElementById("saveAppVersionBtn").onclick = () => {
+      const appVersion = document.getElementById("appVersionInput").value.trim();
+      update(ref(db, "journal_1_ass9_32/settings"), { appVersion });
+      alert("Информация о версии обновлена для всех пользователей");
+    };
+  </script>
+</body>
+</html>
