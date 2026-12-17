@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Журнал группы 1-АСС9-32</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b20;
+      --surface-hover: #22262e;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #8b5cf6;
+      --radius: 10px;
+    }
+    [data-theme="light"] {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-hover: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; transition: background 0.2s, color 0.2s; }
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .hidden { display: none !important; }
+
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px; position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-title { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 600; transition: 0.15s; background: var(--primary); color: #fff; }
+    button:hover { background: var(--primary-hover); }
+    button.btn-sm { padding: 6px 10px; font-size: 12px; }
+    button.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.btn-outline:hover { background: var(--surface-hover); }
+    button.btn-danger { background: var(--danger); color: #fff; }
+    button.btn-success { background: var(--success); color: #fff; }
+    button.btn-full { width: 100%; }
+
+    .status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .st-btn { padding: 8px 4px; font-size: 11px; text-align: center; background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; }
+    .st-btn.active[data-st="present"] { background: var(--success); color: #fff; border-color: var(--success); }
+    .st-btn.active[data-st="absent"] { background: var(--warning); color: #000; border-color: var(--warning); }
+    .st-btn.active[data-st="sick"] { background: var(--info); color: #fff; border-color: var(--info); }
+    .st-btn.active[data-st="unexcused"] { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .counter-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 4px; text-align: center; }
+    .counter-num { font-size: 18px; font-weight: 700; }
+    .counter-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .list-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); }
+    .note-box { margin-top: 8px; padding: 8px 10px; background: var(--bg); border-left: 3px solid var(--danger); border-radius: 4px; font-size: 12px; color: var(--text); }
+
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 50; }
+    .nav-item { background: transparent; color: var(--text-muted); font-size: 12px; padding: 8px 6px; flex: 1; text-align: center; border-radius: 6px; }
+    .nav-item:hover { background: transparent; color: var(--text); }
+    .nav-item.active { color: var(--primary); font-weight: 700; background: var(--bg); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 440px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .code-box { background: var(--bg); border: 1px dashed var(--primary); padding: 12px; text-align: center; font-family: monospace; font-size: 18px; font-weight: 700; letter-spacing: 2px; border-radius: 8px; margin: 12px 0; user-select: all; }
+    .banner-preview { background: var(--warning); color: #000; text-align: center; padding: 6px; font-size: 12px; font-weight: 600; }
+    .chart-wrap { max-width: 260px; margin: 12px auto; }
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); margin-right: 6px; }
+    .sync-dot.online { background: var(--success); }
+    .sync-dot.err { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <div id="studentPreviewBanner" class="banner-preview hidden">
+    Режим проверки интерфейса глазами студента.
+    <button class="btn-sm" style="background:#000;color:#fff;margin-left:8px;" onclick="toggleStudentPreview(false)">Вернуться в панель</button>
+  </div>
+
+  <!-- Экран входа -->
+  <div id="loginScreen" class="container" style="max-width: 400px; margin-top: 40px;">
+    <div class="card">
+      <div class="card-title" style="font-size: 18px;">
+        <span>Вход в журнал | 1-АСС9-32</span>
+        <span id="dbStatusBadge" class="badge"><span id="syncDot" class="sync-dot"></span><span id="syncText">Синхр.</span></span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Выберите профиль и введите персональный код доступа.</p>
+      <label>Пользователь</label>
+      <select id="loginUserSelect"></select>
+      <label>Пароль</label>
+      <input type="password" id="loginPassword" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') handleLogin()">
+      <button class="btn-full" onclick="handleLogin()">Войти в систему</button>
+      <div id="loginError" style="color: var(--danger); font-size: 12px; margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- Основной интерфейс -->
+  <div id="appScreen" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div>
+          <div class="header-title">Журнал 1-АСС9-32 <span id="appVersionBadge" class="badge">v1.0</span></div>
+          <div class="header-sub" id="currentUserInfo">Загрузка...</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-outline btn-sm" onclick="openSettingsModal()">Настройки</button>
+          <button class="btn-outline btn-sm" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Кабинет студента -->
+      <div id="studentHomeView" class="hidden"></div>
+
+      <!-- Вкладка 1: Сегодня -->
+      <div id="tab-today" class="tab-content hidden">
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 12px;">
+            <input type="date" id="attendanceDate" style="margin-bottom: 0; max-width: 165px;" onchange="renderTodayTab()">
+            <div style="display:flex; gap:6px;">
+              <button class="btn-outline btn-sm" onclick="markAllPresent()">Все на месте</button>
+              <button class="btn-sm" onclick="copyReportText()">Сводка</button>
+            </div>
+          </div>
+          <div class="counters" id="todayCounters"></div>
+          <div id="todayList"></div>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Группа -->
+      <div id="tab-group" class="tab-content hidden">
+        <div class="card" id="addStudentCard">
+          <div class="card-title">Добавить в группу</div>
+          <input type="text" id="newSingleName" placeholder="Фамилия Имя (например: Иванов Иван)">
+          <select id="newSingleRole">
+            <option value="student">Студент</option>
+            <option value="deputy">Заместитель старосты</option>
+            <option value="curator">Куратор</option>
+          </select>
+          <button class="btn-full" onclick="addSingleUser()">Добавить и создать пароль</button>
+        </div>
+        <div class="card" id="bulkAddCard">
+          <div class="card-title">Массовая вставка списка</div>
+          <textarea id="bulkNamesInput" rows="4" placeholder="Вставьте список построчно (каждый с новой строки)"></textarea>
+          <button class="btn-outline btn-full" onclick="addBulkStudents()">Добавить списком</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Состав группы (<span id="groupCount">0</span>)</div>
+          <div id="groupList"></div>
+        </div>
+      </div>
+
+      <!-- Вкладка 3: Учителя -->
+      <div id="tab-teachers" class="tab-content hidden">
+        <div class="card" id="addTeacherCard">
+          <div class="card-title">Добавить преподавателя</div>
+          <input type="text" id="teacherNameInput" placeholder="ФИО (Предмет), например: Петрова А.В. (Математика)">
+          <input type="text" id="teacherRoomInput" placeholder="Номер кабинета (например: 305)">
+          <button class="btn-full" onclick="addTeacher()">Добавить в справочник</button>
+        </div>
+        <div class="card">
+          <input type="text" id="teacherSearchInput" placeholder="Поиск по фамилии, предмету или кабинету..." oninput="renderTeachersTab()">
+          <div id="teachersList"></div>
+        </div>
+      </div>
+
+      <div id="tab-archive" class="tab-content hidden">
+        <div class="card">
+          <div class="card-title">Аналитика посещаемости</div>
+          <select id="archivePeriodSelect" onchange="renderArchiveTab()">
+            <option value="7">За неделю (7 дней)</option>
+            <option value="30">За месяц (30 дней)</option>
+            <option value="all">За всё время</option>
+          </select>
+          <div class="chart-wrap">
+            <canvas id="groupChart"></canvas>
+          </div>
+          <div id="archiveSummaryText" style="text-align:center; font-size:13px; color:var(--text-muted); margin-top:8px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Персональная статистика (нажмите на студента)</div>
+          <div id="archiveStudentsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="today" onclick="switchTab('today')">Сегодня</button>
+      <button class="nav-item" data-tab="group" onclick="switchTab('group')">Группа</button>
+      <button class="nav-item" data-tab="teachers" onclick="switchTab('teachers')">Учителя</button>
+      <button class="nav-item" data-tab="archive" onclick="switchTab('archive')">Архив</button>
+    </nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+<script>
+  const DB_URL = "https://group-journalbase-default-rtdb.europe-west1.firebasedatabase.app";
+
+  // Встроенный резервный стартовый аккаунт администратора (пароль: 1234)
+  const SEED_ADMIN = {
+    name: "Шамрай Артём Павлович",
+    role: "admin",
+    passHash: "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+    mustChangePass: true
+  };
+
+  let state = {
+    users: { dev_root: Object.assign({}, SEED_ADMIN) },
+    attendance: {},
+    teachers: {},
+    settings: { version: "v1.0", tgToken: "", tgChatId: "" },
+    currentUserId: null,
+    activeTab: "today",
+    studentPreview: false,
+    dbSeeded: false
+  };
+
+  let groupChartInstance = null;
+  let personalChartInstance = null;
+
+  const ROLE_NAMES = {
+    admin: "Разработчик / Староста",
+    curator: "Куратор",
+    deputy: "Заместитель старосты",
+    student: "Студент"
+  };
+
+  const STATUS_NAMES = {
+    present: "Присутствует",
+    absent: "Не присутствует",
+    sick: "Болеет",
+    unexcused: "Без причины"
+  };
+
+  function esc(str) {
+    if (!str) return "";
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().split("T")[0];
+  }
+
+  function generateCode(len = 9) {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let res = "";
+    const arr = new Uint32Array(len);
+    crypto.getRandomValues(arr);
+    for (let i = 0; i < len; i++) res += chars[arr[i] % chars.length];
+    return res;
+  }
+
+  async function hashPassword(pass) {
+    if (window.crypto && window.crypto.subtle) {
+      const msgBuffer = new TextEncoder().encode(pass);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 0;
+    for (let i = 0; i < pass.length; i++) h = Math.imul(31, h) + pass.charCodeAt(i) | 0;
+    return "fallback_" + Math.abs(h).toString(16);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme || "dark");
+    localStorage.setItem("crm_theme", theme || "dark");
+  }
+
+  function setSyncIndicator(status, label) {
+    const dot = document.getElementById("syncDot");
+    const txt = document.getElementById("syncText");
+    if (!dot || !txt) return;
+    dot.className = "sync-dot" + (status === "ok" ? " online" : (status === "err" ? " err" : ""));
+    txt.textContent = label;
+  }
+
+  async function fbRequest(path, method = "GET", body = null) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const opts = { method, headers: { "Content-Type": "application/json" }, signal: controller.signal };
+    if (body !== null) opts.body = JSON.stringify(body);
+    try {
+      const res = await fetch(`${DB_URL}/${path}.json`, opts);
+      clearTimeout(timer);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+      return await res.json();
+    } catch (e) {
+      clearTimeout(timer);
+      throw e;
+    }
+  }
+
+  async function syncAllData() {
+    try {
+      const [users, attendance, teachers, settings] = await Promise.all([
+        fbRequest("users"),
+        fbRequest("attendance"),
+        fbRequest("teachers"),
+        fbRequest("settings")
+      ]);
+
+      if (!users || Object.keys(users).length === 0) {
+        // Если облако пустое, оставляем вшитого админа в списке и пробуем записать в базу
+        state.users = { dev_root: Object.assign({}, SEED_ADMIN) };
+        if (!state.dbSeeded) {
+          state.dbSeeded = true;
+          fbRequest("users/dev_root", "PUT", SEED_ADMIN).catch(() => {});
+        }
+      } else {
+        state.users = users;
+      }
+
+      state.attendance = attendance || {};
+      state.teachers = teachers || {};
+      state.settings = Object.assign({ version: "v1.0", tgToken: "", tgChatId: "" }, settings || {});
+      document.getElementById("appVersionBadge").textContent = state.settings.version || "v1.0";
+
+      setSyncIndicator("ok", "Онлайн");
+      populateLoginSelect();
+
+      if (state.currentUserId) {
+        if (!state.users[state.currentUserId]) {
+          logout();
+          return;
+        }
+        renderApp();
+      }
+    } catch (err) {
+      setSyncIndicator("err", "Офлайн");
+      const errEl = document.getElementById("loginError");
+      if (errEl && !state.currentUserId) {
+        errEl.textContent = "База временно недоступна (" + err.message + "), но стартовый вход работает.";
+      }
+    }
+  }
+
+  async function verifyAdminRights() {
+    if (!state.currentUserId) return false;
+    const savedHash = localStorage.getItem("crm_session_hash");
+    try {
+      const u = await fbRequest("users/" + state.currentUserId);
+      if (u) {
+        if (u.passHash !== savedHash) {
+          alert("Ошибка проверки доступа. Выполните вход заново.");
+          logout();
+          return false;
+        }
+        return ["admin", "curator", "deputy"].includes(u.role);
+      }
+    } catch (e) {}
+    const localU = state.users[state.currentUserId];
+    return localU && localU.passHash === savedHash && ["admin", "curator", "deputy"].includes(localU.role);
+  }
+
+  async function initApp() {
+    applyTheme(localStorage.getItem("crm_theme") || "dark");
+    document.getElementById("attendanceDate").value = getTodayStr();
+
+    // Сразу показываем вшитого админа, чтобы экран входа не зависал на "Загрузка списка..."
+    populateLoginSelect();
+
+    const savedUid = localStorage.getItem("crm_uid");
+    const savedHash = localStorage.getItem("crm_session_hash");
+    if (savedUid && savedHash) {
+      state.currentUserId = savedUid;
+      showMainScreen();
+    }
+
+    await syncAllData();
+    setInterval(syncAllData, 4000);
+  }
+
+  function populateLoginSelect() {
+    const sel = document.getElementById("loginUserSelect");
+    const currentVal = sel.value;
+    const entries = Object.entries(state.users).sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
+    sel.innerHTML = '<option value="">-- Выберите себя из списка --</option>' +
+      entries.map(([id, u]) => `<option value="${id}">${esc(u.name)} (${ROLE_NAMES[u.role] || u.role})</option>`).join("");
+    if (currentVal && state.users[currentVal]) {
+      sel.value = currentVal;
+    } else if (entries.length === 1) {
+      sel.value = entries[0][0];
+    }
+  }
+
+  async function handleLogin() {
+    const uid = document.getElementById("loginUserSelect").value;
+    const pass = document.getElementById("loginPassword").value.trim();
+    const errEl = document.getElementById("loginError");
+    errEl.textContent = "";
+
+    if (!uid || !pass) {
+      errEl.textContent = "Выберите пользователя и введите пароль.";
+      return;
+    }
+
+    const user = state.users[uid];
+    if (!user) {
+      errEl.textContent = "Профиль не найден.";
+      return;
+    }
+
+    const hash = await hashPassword(pass);
+    if (hash !== user.passHash) {
+      errEl.textContent = "Неверный пароль.";
+      return;
+    }
+
+    // При первом входе гарантируем запись стартового профиля в Firebase
+    if (uid === "dev_root") {
+      fbRequest("users/dev_root", "PUT", user).catch(() => {});
+    }
+
+    state.currentUserId = uid;
+    localStorage.setItem("crm_uid", uid);
+    localStorage.setItem("crm_session_hash", hash);
+    document.getElementById("loginPassword").value = "";
+    showMainScreen();
+
+    if (user.mustChangePass) {
+      openChangePasswordModal(true);
+    }
+  }
+
+  function logout() {
+    state.currentUserId = null;
+    state.studentPreview = false;
+    localStorage.removeItem("crm_uid");
+    localStorage.removeItem("crm_session_hash");
+    document.getElementById("studentPreviewBanner").classList.add("hidden");
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+    populateLoginSelect();
+  }
+
+  function showMainScreen() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    renderApp();
+  }
+
+  function toggleStudentPreview(enable) {
+    state.studentPreview = enable;
+    document.getElementById("studentPreviewBanner").classList.toggle("hidden", !enable);
+    renderApp();
+  }
+
+  function renderApp() {
+    const me = state.users[state.currentUserId];
+    if (!me) return;
+
+    document.getElementById("currentUserInfo").textContent = `${me.name} • ${ROLE_NAMES[me.role]}`;
+    const isStaff = ["admin", "curator", "deputy"].includes(me.role) && !state.studentPreview;
+
+    document.getElementById("studentHomeView").classList.toggle("hidden", isStaff);
+    document.getElementById("bottomNav").classList.toggle("hidden", !isStaff);
+
+    if (!isStaff) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      renderStudentHome(me);
+    } else {
+      switchTab(state.activeTab, true);
+    }
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+    const target = document.getElementById("tab-" + tabName);
+    if (target) target.classList.remove("hidden");
+
+    if (tabName === "today") renderTodayTab();
+    if (tabName === "group") renderGroupTab();
+    if (tabName === "teachers") renderTeachersTab();
+    if (tabName === "archive") renderArchiveTab();
+  }
+
+  // Кабинет студента
+  function renderStudentHome(me) {
+    const today = getTodayStr();
+    const rec = (state.attendance[today] && state.attendance[today][state.currentUserId]) || { status: "present" };
+    const stLabel = STATUS_NAMES[rec.status] || "Не отмечен";
+
+    let feedbackHtml = "";
+    if (rec.status === "unexcused") {
+      feedbackHtml = `
+        <div class="card" style="border-color: var(--danger);">
+          <div class="card-title" style="color: var(--danger);">Требуется объяснение причины</div>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+            Вам проставлен статус «Без причины» за ${today}. Укажите причину отсутствия или опоздания — сообщение сразу уйдёт куратору и старосте.
+          </p>
+          <textarea id="studentReasonInput" rows="3" placeholder="Например: опаздываю на 15 минут / оформляю справку у врача">${esc(rec.reason || "")}</textarea>
+          <button class="btn-full" onclick="sendStudentReason()">Отправить объяснение</button>
+          ${rec.reason ? `<div style="font-size:12px;color:var(--success);margin-top:8px;">Последний отправленный ответ сохранён.</div>` : ""}
+        </div>
+      `;
+    }
+
+    const searchQ = (document.getElementById("studentTeacherSearch")?.value || "").toLowerCase();
+    const teachersArr = Object.values(state.teachers)
+      .filter(t => t.name.toLowerCase().includes(searchQ) || String(t.room).toLowerCase().includes(searchQ))
+      .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+
+    const teachersHtml = teachersArr.length
+      ? teachersArr.map(t => `
+          <div class="list-item row-between">
+            <span style="font-size:14px;">${esc(t.name)}</span>
+            <span class="badge" style="font-weight:700;color:var(--text);">Каб. ${esc(t.room)}</span>
+          </div>
+        `).join("")
+      : '<div style="font-size:13px;color:var(--text-muted);">Преподаватели не найдены.</div>';
+
+    document.getElementById("studentHomeView").innerHTML = `
+      <div class="card">
+        <div class="card-title">Ваш статус на сегодня (${today})</div>
+        <div style="font-size: 18px; font-weight: 700; margin-top: 4px;">${stLabel}</div>
+      </div>
+      ${feedbackHtml}
+      <div class="card">
+        <div class="card-title">Справочник аудиторий</div>
+        <input type="text" id="studentTeacherSearch" value="${esc(searchQ)}" placeholder="Поиск преподавателя или кабинета..." oninput="renderStudentHome(state.users[state.currentUserId])">
+        <div>${teachersHtml}</div>
+      </div>
+    `;
+  }
+
+  async function sendStudentReason() {
+    const txt = document.getElementById("studentReasonInput").value.trim();
+    if (!txt) return alert("Введите текст объяснения.");
+    const today = getTodayStr();
+    const me = state.users[state.currentUserId];
+
+    await fbRequest(`attendance/${today}/${state.currentUserId}`, "PUT", {
+      status: "unexcused",
+      reason: txt,
+      reasonTime: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+    });
+
+    await sendTelegramMessage(`Объяснение от студента:
+ФИО: ${me.name}
+Дата: ${today}
+Текст: ${txt}`);
+    await syncAllData();
+    alert("Объяснение отправлено руководству.");
+  }
+
+  // Вкладка: Сегодня
+  function renderTodayTab() {
+    const date = document.getElementById("attendanceDate").value || getTodayStr();
+    const dayData = state.attendance[date] || {};
+    const students = Object.entries(state.users)
+      .filter(([, u]) => u.role !== "curator")
+      .sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
+
+    let counts = { present: 0, absent: 0, sick: 0, unexcused: 0 };
+
+    const listHtml = students.map(([uid, u]) => {
+      const rec = dayData[uid] || { status: "present" };
+      const st = rec.status || "present";
+      if (counts[st] !== undefined) counts[st]++;
+
+      const reasonBlock = rec.reason
+        ? `<div class="note-box"><strong>Ответ студента (${esc(rec.reasonTime || "")}):</strong> ${esc(rec.reason)}</div>`
+        : "";
+
+      return `
+        <div class="list-item">
+          <div class="row-between">
+            <span style="font-weight:600;font-size:14px;">${esc(u.name)}</span>
+            <span class="badge">${STATUS_NAMES[st]}</span>
+          </div>
+          <div class="status-grid">
+            <button class="st-btn ${st==='present'?'active':''}" data-st="present" onclick="setStatus('${uid}','present')">На месте</button>
+            <button class="st-btn ${st==='absent'?'active':''}" data-st="absent" onclick="setStatus('${uid}','absent')">Уважит.</button>
+            <button class="st-btn ${st==='sick'?'active':''}" data-st="sick" onclick="setStatus('${uid}','sick')">Болеет</button>
+            <button class="st-btn ${st==='unexcused'?'active':''}" data-st="unexcused" onclick="setStatus('${uid}','unexcused')">Без прич.</button>
+          </div>
+          ${reasonBlock}
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("todayCounters").innerHTML = `
+      <div class="counter-box"><div class="counter-num" style="color:var(--success);">${counts.present}</div><div class="counter-lbl">На месте</div></div>
+      <div class="counter-box"><div class="counter-num" style="color:var(--warning);">${counts.absent}</div><div class="counter-lbl">Уважит.</div></div>
+      <div class="counter-box"><div class="counter-num" style="color:var(--info);">${counts.sick}</div><div class="counter-lbl">Болеют</div></div>
+      <div class="counter-box"><div class="counter-num" style="color:var(--danger);">${counts.unexcused}</div><div class="counter-lbl">Без прич.</div></div>
+    `;
+    document.getElementById("todayList").innerHTML = listHtml || '<div style="font-size:13px;color:var(--text-muted);">В группе пока нет студентов.</div>';
+  }
+
+  async function setStatus(uid, status) {
+    if (!(await verifyAdminRights())) return;
+    const date = document.getElementById("attendanceDate").value || getTodayStr();
+    const prevRec = (state.attendance[date] && state.attendance[date][uid]) || {};
+
+    if (!state.attendance[date]) state.attendance[date] = {};
+    state.attendance[date][uid] = {
+      status: status,
+      reason: prevRec.reason || "",
+      reasonTime: prevRec.reasonTime || ""
+    };
+    renderTodayTab();
+
+    await fbRequest(`attendance/${date}/${uid}`, "PUT", state.attendance[date][uid]);
+
+    if (status === "unexcused" && prevRec.status !== "unexcused") {
+      const student = state.users[uid];
+      if (student) {
+        await sendTelegramMessage(`Отметка «Без причины»
+Студент: ${student.name}
+Дата: ${date}`);
+      }
+    }
+  }
+
+  async function markAllPresent() {
+    if (!(await verifyAdminRights())) return;
+    const date = document.getElementById("attendanceDate").value || getTodayStr();
+    const students = Object.entries(state.users).filter(([, u]) => u.role !== "curator");
+    if (!state.attendance[date]) state.attendance[date] = {};
+    for (const [uid] of students) {
+      const payload = { status: "present", reason: "", reasonTime: "" };
+      state.attendance[date][uid] = payload;
+      await fbRequest(`attendance/${date}/${uid}`, "PUT", payload);
+    }
+    renderTodayTab();
+  }
+
+  function copyReportText() {
+    const date = document.getElementById("attendanceDate").value || getTodayStr();
+    const dayData = state.attendance[date] || {};
+    const students = Object.entries(state.users)
+      .filter(([, u]) => u.role !== "curator")
+      .sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
+
+    let present = 0, absent = [], sick = [], unexcused = [];
+    students.forEach(([uid, u]) => {
+      const st = (dayData[uid] && dayData[uid].status) || "present";
+      if (st === "present") present++;
+      if (st === "absent") absent.push(u.name);
+      if (st === "sick") sick.push(u.name);
+      if (st === "unexcused") unexcused.push(u.name);
+    });
+
+    const text = [
+      `Сводка посещаемости 1-АСС9-32 за ${date}:`,
+      `Всего по списку: ${students.length}`,
+      `Присутствуют: ${present}`,
+      `Болеют (${sick.length}): ${sick.length ? sick.join(", ") : "нет"}`,
+      `Уважительная причина (${absent.length}): ${absent.length ? absent.join(", ") : "нет"}`,
+      `Без причины (${unexcused.length}): ${unexcused.length ? unexcused.join(", ") : "нет"}`
+    ].join("
+");
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Сводка скопирована в буфер обмена!");
+    }).catch(() => {
+      openInfoModal("Готовая сводка", `<textarea rows="8" readonly>${esc(text)}</textarea>`);
+    });
+  }
+
+  // Вкладка: Группа
+  function renderGroupTab() {
+    const me = state.users[state.currentUserId];
+    const canManageRoles = ["admin", "curator"].includes(me.role);
+    const list = Object.entries(state.users).sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
+
+    document.getElementById("groupCount").textContent = list.length;
+    document.getElementById("newSingleRole").style.display = canManageRoles ? "block" : "none";
+
+    document.getElementById("groupList").innerHTML = list.map(([uid, u]) => {
+      const isSelf = uid === state.currentUserId;
+      const isDev = u.role === "admin";
+      const canReset = !isSelf && (!isDev || me.role === "admin");
+      const canDelete = !isSelf && !isDev && canManageRoles;
+
+      const roleSelect = (canManageRoles && !isDev && !isSelf) ? `
+        <select style="width:auto;margin:0;padding:5px 8px;font-size:12px;" onchange="changeUserRole('${uid}', this.value)">
+          <option value="student" ${u.role==='student'?'selected':''}>Студент</option>
+          <option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option>
+          <option value="curator" ${u.role==='curator'?'selected':''}>Куратор</option>
+        </select>
+      ` : `<span class="badge">${ROLE_NAMES[u.role]}</span>`;
+
+      return `
+        <div class="list-item">
+          <div class="row-between">
+            <div>
+              <div style="font-weight:600;font-size:14px;">${esc(u.name)}</div>
+              ${u.initialCode ? `<div style="font-size:11px;color:var(--warning);margin-top:2px;">Стартовый код (не сменён): <b>${esc(u.initialCode)}</b></div>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${roleSelect}
+              ${canReset ? `<button class="btn-outline btn-sm" onclick="resetUserPassword('${uid}')">Сброс пароля</button>` : ""}
+              ${canDelete ? `<button class="btn-danger btn-sm" onclick="deleteUser('${uid}')">Удалить</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function addSingleUser() {
+    if (!(await verifyAdminRights())) return;
+    const name = document.getElementById("newSingleName").value.trim();
+    const role = document.getElementById("newSingleRole").value;
+    if (!name) return alert("Введите ФИО.");
+
+    const code = generateCode(9);
+    const hash = await hashPassword(code);
+    const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const payload = {
+      name: name,
+      role: role,
+      passHash: hash,
+      mustChangePass: true,
+      initialCode: code
+    };
+
+    await fbRequest("users/" + uid, "PUT", payload);
+    state.users[uid] = payload;
+    document.getElementById("newSingleName").value = "";
+    renderGroupTab();
+    showGeneratedCodeModal(name, code);
+  }
+
+  async function addBulkStudents() {
+    if (!(await verifyAdminRights())) return;
+    const raw = document.getElementById("bulkNamesInput").value;
+    const lines = raw.split("
+").map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return alert("Вставьте хотя бы одну фамилию.");
+
+    let createdList = [];
+    for (let i = 0; i < lines.length; i++) {
+      const code = generateCode(9);
+      const hash = await hashPassword(code);
+      const uid = "u_" + Date.now() + "_" + i;
+      const payload = {
+        name: lines[i],
+        role: "student",
+        passHash: hash,
+        mustChangePass: true,
+        initialCode: code
+      };
+      await fbRequest("users/" + uid, "PUT", payload);
+      state.users[uid] = payload;
+      createdList.push(`${lines[i]} — ${code}`);
+    }
+
+    document.getElementById("bulkNamesInput").value = "";
+    renderGroupTab();
+    openInfoModal(`Добавлено: ${createdList.length}`, `
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Стартовые 9-значные коды доступа:</p>
+      <textarea rows="8" readonly>${esc(createdList.join("
+"))}</textarea>
+      <button class="btn-full" onclick="navigator.clipboard.writeText(this.previousElementSibling.value);alert('Список кодов скопирован!')">Скопировать весь список</button>
+    `);
+  }
+
+  async function changeUserRole(uid, newRole) {
+    const me = state.users[state.currentUserId];
+    if (!["admin", "curator"].includes(me.role)) return alert("Недостаточно прав.");
+    const updated = Object.assign({}, state.users[uid], { role: newRole });
+    await fbRequest("users/" + uid, "PUT", updated);
+    state.users[uid] = updated;
+    renderGroupTab();
+  }
+
+  async function resetUserPassword(uid) {
+    if (!(await verifyAdminRights())) return;
+    const target = state.users[uid];
+    if (!target) return;
+    if (!confirm(`Сбросить пароль для ${target.name} и сгенерировать новый 9-значный код?`)) return;
+
+    const code = generateCode(9);
+    const hash = await hashPassword(code);
+    const updated = Object.assign({}, target, {
+      passHash: hash,
+      mustChangePass: true,
+      initialCode: code
+    });
+    await fbRequest("users/" + uid, "PUT", updated);
+    state.users[uid] = updated;
+    renderGroupTab();
+    showGeneratedCodeModal(target.name, code);
+  }
+
+  async function deleteUser(uid) {
+    const me = state.users[state.currentUserId];
+    if (!["admin", "curator"].includes(me.role)) return alert("Удалять профили может только куратор или разработчик.");
+    const target = state.users[uid];
+    if (!target || !confirm(`Удалить профиль ${target.name} из группы?`)) return;
+    await fbRequest("users/" + uid, "DELETE");
+    delete state.users[uid];
+    renderGroupTab();
+  }
+
+  // Вкладка: Учителя
+  function renderTeachersTab() {
+    const q = (document.getElementById("teacherSearchInput").value || "").toLowerCase();
+    const items = Object.entries(state.teachers)
+      .filter(([, t]) => t.name.toLowerCase().includes(q) || String(t.room).toLowerCase().includes(q))
+      .sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
+
+    document.getElementById("teachersList").innerHTML = items.length
+      ? items.map(([tid, t]) => `
+          <div class="list-item row-between">
+            <span style="font-size:14px;font-weight:500;">${esc(t.name)}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge" style="font-weight:700;color:var(--text);">Каб. ${esc(t.room)}</span>
+              <button class="btn-outline btn-sm" onclick="editTeacherRoom('${tid}')">Изм.</button>
+              <button class="btn-danger btn-sm" onclick="deleteTeacher('${tid}')">Х</button>
+            </div>
+          </div>
+        `).join("")
+      : '<div style="font-size:13px;color:var(--text-muted);">Список пуст.</div>';
+  }
+
+  async function addTeacher() {
+    if (!(await verifyAdminRights())) return;
+    const name = document.getElementById("teacherNameInput").value.trim();
+    const room = document.getElementById("teacherRoomInput").value.trim();
+    if (!name || !room) return alert("Заполните ФИО и кабинет.");
+    const tid = "t_" + Date.now();
+    await fbRequest("teachers/" + tid, "PUT", { name, room });
+    state.teachers[tid] = { name, room };
+    document.getElementById("teacherNameInput").value = "";
+    document.getElementById("teacherRoomInput").value = "";
+    renderTeachersTab();
+  }
+
+  async function editTeacherRoom(tid) {
+    if (!(await verifyAdminRights())) return;
+    const t = state.teachers[tid];
+    if (!t) return;
+    const newRoom = prompt(`Новый кабинет для ${t.name}:`, t.room);
+    if (newRoom && newRoom.trim()) {
+      const updated = { name: t.name, room: newRoom.trim() };
+      await fbRequest("teachers/" + tid, "PUT", updated);
+      state.teachers[tid] = updated;
+      renderTeachersTab();
+    }
+  }
+
+  async function deleteTeacher(tid) {
+    if (!(await verifyAdminRights())) return;
+    if (confirm("Удалить преподавателя из справочника?")) {
+      await fbRequest("teachers/" + tid, "DELETE");
+      delete state.teachers[tid];
+      renderTeachersTab();
+    }
+  }
+
+  // Вкладка: Архив и диаграммы
+  function renderArchiveTab() {
+    const period = document.getElementById("archivePeriodSelect").value;
+    const dates = Object.keys(state.attendance).sort();
+    const now = new Date();
+
+    const filteredDates = dates.filter(dStr => {
+      if (period === "all") return true;
+      const diffDays = (now - new Date(dStr)) / (1000 * 60 * 60 * 24);
+      return diffDays <= Number(period);
+    });
+
+    const students = Object.entries(state.users)
+      .filter(([, u]) => u.role !== "curator")
+      .sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
+
+    let total = { present: 0, absent: 0, sick: 0, unexcused: 0 };
+    let perStudent = {};
+    students.forEach(([uid]) => perStudent[uid] = { present: 0, absent: 0, sick: 0, unexcused: 0 });
+
+    filteredDates.forEach(dStr => {
+      const dayRecs = state.attendance[dStr] || {};
+      students.forEach(([uid]) => {
+        const st = (dayRecs[uid] && dayRecs[uid].status) || "present";
+        if (total[st] !== undefined) {
+          total[st]++;
+          perStudent[uid][st]++;
+        }
+      });
+    });
+
+    document.getElementById("archiveSummaryText").textContent = `Учтено учебных дней: ${filteredDates.length}`;
+
+    if (window.Chart) {
+      const ctx = document.getElementById("groupChart").getContext("2d");
+      if (groupChartInstance) groupChartInstance.destroy();
+      groupChartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["На месте", "Уважит.", "Болеют", "Без причины"],
+          datasets: [{
+            data: [total.present, total.absent, total.sick, total.unexcused],
+            backgroundColor: ["#10b981", "#f59e0b", "#8b5cf6", "#ef4444"],
+            borderWidth: 0
+          }]
+        },
+        options: { plugins: { legend: { position: "bottom", labels: { color: "#9ca3af", font: { size: 11 } } } } }
+      });
+    }
+
+    document.getElementById("archiveStudentsList").innerHTML = students.map(([uid, u]) => {
+      const s = perStudent[uid];
+      const sum = s.present + s.absent + s.sick + s.unexcused;
+      const pct = sum ? Math.round((s.present / sum) * 100) : 100;
+      return `
+        <div class="list-item row-between" style="cursor:pointer;" onclick='openStudentChartModal(${JSON.stringify(u.name)}, ${JSON.stringify(s)})'>
+          <span style="font-size:14px;">${esc(u.name)}</span>
+          <span class="badge">${pct}% посещ.</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openStudentChartModal(name, stats) {
+    openInfoModal(`Статистика: ${name}`, `
+      <div class="chart-wrap"><canvas id="personalChartCanvas"></canvas></div>
+      <div style="font-size:13px;text-align:center;color:var(--text-muted);margin-top:8px;">
+        На месте: ${stats.present} | Уважит.: ${stats.absent} | Болеет: ${stats.sick} | Без прич.: ${stats.unexcused}
+      </div>
+    `);
+    if (window.Chart) {
+      const ctx = document.getElementById("personalChartCanvas").getContext("2d");
+      if (personalChartInstance) personalChartInstance.destroy();
+      personalChartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["На месте", "Уважит.", "Болеет", "Без причины"],
+          datasets: [{
+            data: [stats.present, stats.absent, stats.sick, stats.unexcused],
+            backgroundColor: ["#10b981", "#f59e0b", "#8b5cf6", "#ef4444"],
+            borderWidth: 0
+          }]
+        },
+        options: { plugins: { legend: { position: "bottom", labels: { color: "#9ca3af", font: { size: 11 } } } } }
+      });
+    }
+  }
+
+  // Настройки и модальные окна
+  function openSettingsModal() {
+    const me = state.users[state.currentUserId];
+    const currentTheme = localStorage.getItem("crm_theme") || "dark";
+    const isDev = me.role === "admin";
+    const isStaff = ["admin", "curator"].includes(me.role);
+
+    let devBlock = "";
+    if (isDev) {
+      devBlock = `
+        <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+        <div style="font-weight:600;font-size:13px;margin-bottom:8px;">Панель разработчика</div>
+        <button class="btn-outline btn-full" style="margin-bottom:10px;" onclick="closeModal();toggleStudentPreview(true)">Проверить интерфейс глазами студента</button>
+        <label>Версия системы</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="setVersionInput" value="${esc(state.settings.version || 'v1.0')}" style="margin:0;">
+          <button onclick="saveVersion()">Обновить</button>
+        </div>
+      `;
+    }
+
+    let tgBlock = "";
+    if (isStaff) {
+      tgBlock = `
+        <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+        <div style="font-weight:600;font-size:13px;margin-bottom:8px;">Уведомления Telegram-бота</div>
+        <label>Bot Token</label>
+        <input type="password" id="setTgToken" value="${esc(state.settings.tgToken || '')}" placeholder="123456:ABC-DEF...">
+        <label>Chat ID (куратора или беседы)</label>
+        <input type="text" id="setTgChatId" value="${esc(state.settings.tgChatId || '')}" placeholder="-100123456789">
+        <button class="btn-outline btn-full" onclick="saveTgSettings()">Сохранить настройки бота</button>
+      `;
+    }
+
+    openInfoModal("Настройки профиля", `
+      <label>Тема оформления</label>
+      <select onchange="applyTheme(this.value)">
+        <option value="dark" ${currentTheme==='dark'?'selected':''}>Тёмная тема</option>
+        <option value="light" ${currentTheme==='light'?'selected':''}>Светлая тема</option>
+      </select>
+      <label>Ваше ФИО в системе</label>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input type="text" id="setMyNameInput" value="${esc(me.name)}" style="margin:0;">
+        <button onclick="saveMyName()">Сохранить</button>
+      </div>
+      <button class="btn-outline btn-full" onclick="openChangePasswordModal(false)">Сменить свой пароль</button>
+      ${devBlock}
+      ${tgBlock}
+    `);
+  }
+
+  async function saveMyName() {
+    const newName = document.getElementById("setMyNameInput").value.trim();
+    if (!newName) return alert("Введите ФИО.");
+    const updated = Object.assign({}, state.users[state.currentUserId], { name: newName });
+    await fbRequest("users/" + state.currentUserId, "PUT", updated);
+    state.users[state.currentUserId] = updated;
+    renderApp();
+    alert("ФИО обновлено.");
+  }
+
+  async function saveVersion() {
+    const v = document.getElementById("setVersionInput").value.trim();
+    if (v) {
+      state.settings.version = v;
+      await fbRequest("settings", "PUT", state.settings);
+      document.getElementById("appVersionBadge").textContent = v;
+      alert("Версия обновлена.");
+    }
+  }
+
+  async function saveTgSettings() {
+    const tgToken = document.getElementById("setTgToken").value.trim();
+    const tgChatId = document.getElementById("setTgChatId").value.trim();
+    state.settings.tgToken = tgToken;
+    state.settings.tgChatId = tgChatId;
+    await fbRequest("settings", "PUT", state.settings);
+    alert("Настройки Telegram сохранены в защищённую базу.");
+  }
+
+  function openChangePasswordModal(forced) {
+    openInfoModal(forced ? "Установите личный пароль" : "Смена пароля", `
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+        ${forced ? "Вы вошли по временному стартовому коду. Придумайте свой постоянный пароль." : "Введите новый пароль (минимум 4 символа)."}
+      </p>
+      <input type="password" id="newPersonalPass" placeholder="Новый пароль">
+      <button class="btn-full" onclick="confirmChangePassword()">Сохранить пароль</button>
+    `);
+  }
+
+  async function confirmChangePassword() {
+    const p = document.getElementById("newPersonalPass").value.trim();
+    if (p.length < 4) return alert("Пароль должен быть не короче 4 символов.");
+    const hash = await hashPassword(p);
+    const updated = Object.assign({}, state.users[state.currentUserId], {
+      passHash: hash,
+      mustChangePass: false,
+      initialCode: null
+    });
+    await fbRequest("users/" + state.currentUserId, "PUT", updated);
+    state.users[state.currentUserId] = updated;
+    localStorage.setItem("crm_session_hash", hash);
+    closeModal();
+    alert("Пароль успешно изменён.");
+  }
+
+  function showGeneratedCodeModal(name, code) {
+    openInfoModal("Код доступа создан", `
+      <p style="font-size:13px;color:var(--text-muted);">Передайте этот 9-значный код пользователю <b>${esc(name)}</b>:</p>
+      <div class="code-box">${esc(code)}</div>
+      <button class="btn-full" onclick="navigator.clipboard.writeText('${esc(code)}');alert('Код скопирован!')">Скопировать код</button>
+    `);
+  }
+
+  function openInfoModal(title, bodyHtml) {
+    document.getElementById("modalContent").innerHTML = `
+      <div class="card-title" style="font-size:16px;">
+        <span>${esc(title)}</span>
+        <button class="btn-outline btn-sm" onclick="closeModal()">Закрыть</button>
+      </div>
+      ${bodyHtml}
+    `;
+    document.getElementById("modalBackdrop").classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.add("hidden");
+  }
+
+  async function sendTelegramMessage(text) {
+    const { tgToken, tgChatId } = state.settings;
+    if (!tgToken || !tgChatId) return;
+    try {
+      await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: tgChatId, text: text })
+      });
+    } catch (e) {
+      console.error("TG error:", e);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", initApp);
+</script>
+</body>
+</html>
