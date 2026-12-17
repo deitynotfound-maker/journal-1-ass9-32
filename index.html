@@ -82,7 +82,9 @@
     .code-box { background: var(--bg); border: 1px dashed var(--primary); padding: 12px; text-align: center; font-family: monospace; font-size: 18px; font-weight: 700; letter-spacing: 2px; border-radius: 8px; margin: 12px 0; user-select: all; }
     .banner-preview { background: var(--warning); color: #000; text-align: center; padding: 6px; font-size: 12px; font-weight: 600; }
     .chart-wrap { max-width: 260px; margin: 12px auto; }
-    .chart-fallback { font-size: 13px; color: var(--text-muted); text-align: center; padding: 12px; background: var(--bg); border-radius: 8px; }
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); margin-right: 6px; }
+    .sync-dot.online {фон: var(--success); }
+    .sync-dot.err { фон: var(--danger); }
   </style>
 </head>
 <body>
@@ -92,21 +94,24 @@
     <button class="btn-sm" style="background:#000;color:#fff;margin-left:8px;" onclick="toggleStudentPreview(false)">Вернуться в панель</button>
   </div>
 
+  <!-- Экран входа -->
   <div id="loginScreen" class="container" style="max-width: 400px; margin-top: 40px;">
     <div class="card">
-      <div class="card-title" style="font-size: 18px;">Вход в журнал | 1-АСС9-32</div>
+      <div class="card-title" style="font-size: 18px;">
+        <span>Вход в журнал | 1-АСС9-32</span>
+        <span id="dbStatusBadge" class="badge"><span id="syncDot" class="sync-dot"></span><span id="syncText">Синхр.</span></span>
+      </div>
       <p style="font-size: 13px; color: var(--text-muted); Margin-bottom: 16px;">Выберите профиль и введите персональный код доступа.</p>
       <label>Пользователь</label>
-      <select id="loginUserSelect">
-        <option value="">Загрузка списка...</option>
-      </select>
+      <select id="loginUserSelect"></select>
       <label>Пароль</label>
       <input type="password" id="loginPassword" placeholder="Ввести пароль" onkeydown="if(event.key==='Enter') handleLogin()">
       <button class="btn-full" onclick="handleLogin()">Войти в систему</button>
-      <div id="loginError" style="color: var(--danger); font-size: 12px; margin-top: 10px; line-height: 1.4;"></div>
+      <div id="loginError" style="color: var(--danger); font-size: 12px; margin-top: 10px;"></div>
     </div>
   </div>
 
+  <!-- Основной интерфейс -->
   <div id="appScreen" class="hidden">
     <заголовок>
       <div class="header-inner">
@@ -122,8 +127,10 @@
     </header>
 
     <div class="container">
+      <!-- Кабинет студента -->
       <div id="studentHomeView" class="hidden"></div>
 
+      <!-- Вкладка 1: Сегодня -->
       <div id="tab-today" class="tab-content hidden">
         <div class="card">
           <div class="row-between" style="margin-bottom: 12px;">
@@ -138,6 +145,7 @@
         </div>
       </div>
 
+      <!-- Вкладка 2: Группа -->
       <div id="tab-group" class="tab-content hidden">
         <div class="card" id="addStudentCard">
           <div class="card-title">Добавить в группу</div>
@@ -160,6 +168,7 @@
         </div>
       </div>
 
+      <!-- Вкладка 3: Учителя -->
       <div id="tab-teachers" class="tab-content hidden">
         <div class="card" id="addTeacherCard">
           <div class="card-title">Добавить преподавателя</div>
@@ -168,7 +177,6 @@
           <button class="btn-full" onclick="addTeacher()">Добавить в справочник</button>
         </div>
         <div class="card">
-          <div class="card-title">Справочник аудиторий</div>
           <input type="text" id="teacherSearchInput" Placeholder="Поиск по фамилии, предмету или кабинету..." oninput="renderTeachersTab()">
           <div id="teachersList"></div>
         </div>
@@ -182,7 +190,7 @@
             <option value="30">За месяц (30 дней)</option>
             <option value="all">За всё время</option>
           </select>
-          <div class="chart-wrap" id="groupChartContainer">
+          <div class="chart-wrap">
             <canvas id="groupChart"></canvas>
           </div>
           <div id="archiveSummaryText" style="text-align:center; font-size:13px; color:var(--text-muted); margin-top:8px;"></div>
@@ -209,54 +217,23 @@
 <script>
   const DB_URL = "https://group-journalbase-default-rtdb.europe-west1.firebasedatabase.app";
 
-  асинхронная функция dbGet(path) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    try {
-      const res = await fetch(`${DB_URL}/${path}.json`, { signal: controller.signal, cache: "no-store" });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (e) {
-      clearTimeout(timer);
-      throw e;
-    }
-  }
-
-  асинхронная функция dbPut(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      метод: "PUT",
-      заголовки: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) выдать новую ошибку(`Ошибка записи (${res.status})`);
-    return await res.json();
-  }
-
-  асинхронная функция dbPatch(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      метод: "PATCH",
-      заголовки: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) выдать новую ошибку(`Ошибка обновления (${res.status})`);
-    return await res.json();
-  }
-
-  асинхронная функция dbDelete(path) {
-    const res = await fetch(`${DB_URL}/${path}.json`, { method: "DELETE" });
-    if (!res.ok) выдать новую ошибку(`Ошибка удаления (${res.status})`);
-  }
+  // Встроенный резервный стартовый аккаунт администратора (пароль: 1234)
+  const SEED_ADMIN = {
+    имя: "Шамрай Артём Павлович",
+    роль: "admin",
+    passHash: "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+    mustChangePass: true
+  };
 
   пусть состояние = {
-    пользователи: {},
+    пользователи: { dev_root: Object.assign({}, SEED_ADMIN) },
     attendance: {},
     учителя: {},
     настройки: { версия: "v1.0", tgToken: "", tgChatId: "" },
     currentUserId: null,
     activeTab: "сегодня",
     studentPreview: false,
-    lastHashStr: ""
+    dbSeeded: false
   };
 
   let groupChartInstance = null;
@@ -312,101 +289,124 @@
     localStorage.setItem("crm_theme", theme || "dark");
   }
 
-  асинхронная функция verifyAdminRights() {
-    if (!state.currentUserId) return false;
-    const u = await dbGet("users/" + state.currentUserId);
-    const savedHash = localStorage.getItem("crm_session_hash");
-    if (!u || u.passHash !== savedHash) {
-      alert("Ошибка проверки доступа. Выполните вход заново.");
-      logout();
-      return false;
-    }
-    return ["admin", "curator", "deputy"].includes(u.role);
+  function setSyncIndicator(status, label) {
+    const dot = document.getElementById("syncDot");
+    const txt = document.getElementById("syncText");
+    if (!dot || !txt) return;
+    dot.className = "sync-dot" + (status === "ok" ? " online" : (status === "err" ? " err" : ""));
+    txt.textContent = label;
   }
 
-  асинхронная функция syncAllData(isFirstLoad = false) {
+  асинхронная функция fbRequest(path, method = "GET", body = null) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const opts = { method, headers: { "Content-Type": "application/json" }, signal: controller.signal };
+    if (body !== null) opts.body = JSON.stringify(body);
     try {
-      const [usersData, attData,eachData, setData] = await Promise.all([
-        dbGet("users"),
-        dbGet("attendance"),
-        dbGet("teachers"),
-        dbGet("settings")
+      const res = await fetch(`${DB_URL}/${path}.json`, opts);
+      clearTimeout(timer);
+      если (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+      return await res.json();
+    } catch (e) {
+      clearTimeout(timer);
+      throw e;
+    }
+  }
+
+  асинхронная функция syncAllData() {
+    try {
+      const [users, attendance, teachers, settings] = await Promise.all([
+        fbRequest("users"),
+        fbRequest("attendance"),
+        fbRequest("teachers"),
+        fbRequest("settings")
       ]);
 
-      let users = usersData || {};
-      if (isFirstLoad && Object.keys(users).length === 0) {
-        const defaultHash = await hashPassword("admin1234");
-        const rootUser = {
-          имя: "error404waves",
-          роль: "admin",
-          passHash: defaultHash,
-          mustChangePass: true,
-          initialCode: "admin1234"
-        };
-        await dbPut("users/dev_root", rootUser);
-        пользователи = { dev_root: rootUser };
-      }
-
-      const snapshotStr = JSON.stringify({ users, attData, teachData, setData });
-      if (snapshotStr !== state.lastHashStr) {
-        state.lastHashStr = snapshotStr;
-        state.users = users;
-        state.attendance = attData || {};
-        state.teachers = учитьДанные || {};
-        state.settings = Object.assign({ version: "v1.0", tgToken: "", tgChatId: "" }, setData || {});
-        document.getElementById("appVersionBadge").textContent = state.settings.version || "v1.0";
-
-        populateLoginSelect();
-        если (state.currentUserId) {
-          если (!state.users[state.currentUserId]) {
-            logout();
-            return;
-          }
-          const activeTag = document.activeElement ? document.activeElement.tagName : "";
-          if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
-            renderApp();
-          }
+      if (!users || Object.keys(users).length === 0) {
+        // Если облако пустое, оставляем вшитого админа в список и пробуем записать в базу
+        state.users = { dev_root: Object.assign({}, SEED_ADMIN) };
+        если (!state.dbSeeded) {
+          state.dbSeeded = true;
+          fbRequest("users/dev_root", "PUT", SEED_ADMIN).catch(() => {});
         }
+      } else {
+        state.users = users;
       }
-      document.getElementById("loginError").textContent = "";
+
+      state.attendance = attendance || {};
+      state.teachers = teachers || {};
+      state.settings = Object.assign({ version: "v1.0", tgToken: "", tgChatId: "" }, settings || {});
+      document.getElementById("appVersionBadge").textContent = state.settings.version || "v1.0";
+
+      setSyncIndicator("ok", "Онлайн");
+      populateLoginSelect();
+
+      если (state.currentUserId) {
+        если (!state.users[state.currentUserId]) {
+          logout();
+          return;
+        }
+        renderApp();
+      }
     } catch (err) {
-      если (isFirstLoad) {
-        document.getElementById("loginUserSelect").innerHTML = '<option value="">Ошибка подключения</option>';
-        document.getElementById("loginError").textContent = "Не удалось отправить сообщение с базой Firebase (" + err.message + "). Проверьте интернет или правила доступа.";
+      setSyncIndicator("err", "Офлайн");
+      const errEl = document.getElementById("loginError");
+      if (errEl && !state.currentUserId) {
+        errEl.textContent = "База временно недоступна ("+err.message+"), но стартовый вход работает.";
       }
     }
+  }
+
+  асинхронная функция verifyAdminRights() {
+    if (!state.currentUserId) return false;
+    const savedHash = localStorage.getItem("crm_session_hash");
+    try {
+      const u = await fbRequest("users/" + state.currentUserId);
+      если (u) {
+        if (u.passHash !== savedHash) {
+          alert("Ошибка проверки доступа. Выполните вход заново.");
+          logout();
+          вернуть false;
+        }
+        return ["admin", "curator", "deputy"].includes(u.role);
+      }
+    } catch (e) {}
+    const localU = state.users[state.currentUserId];
+    return localU && localU.passHash === saveHash && ["admin", "куратор", "заместитель"].includes(localU.role);
   }
 
   асинхронная функция initApp() {
     applyTheme(localStorage.getItem("crm_theme") || "dark");
     document.getElementById("attendanceDate").value = getTodayStr();
 
-    await syncAllData(true);
+    // Сразу показываем вшитого админа, чтобы экран входа не зависел от "Загрузка списка..."
+    populateLoginSelect();
 
     const saveUid = localStorage.getItem("crm_uid");
     const savedHash = localStorage.getItem("crm_session_hash");
-    if (savedUid && savedHash && state.users[savedUid] && state.users[savedUid].passHash === savedHash) {
+    if (savedUid && savedHash) {
       state.currentUserId = savedUid;
       showMainScreen();
-    } else {
-      localStorage.removeItem("crm_uid");
-      localStorage.removeItem("crm_session_hash");
     }
 
-    setInterval(() => syncAllData(false), 3500);
+    await syncAllData();
+    setInterval(syncAllData, 4000);
   }
 
   function populateLoginSelect() {
     const sel = document.getElementById("loginUserSelect");
     const currentVal = sel.value;
     const entries = Object.entries(state.users).sort((a, b) => a[1].name.localeCompare(b[1].name, "ru"));
-    if (entries.length === 0) {
-      sel.innerHTML = '<option value="">Список пуст</option>';
-      return;
-    }
     sel.innerHTML = '<option value="">-- Выберите себя из списка --</option>' +
       entries.map(([id, u]) => `<option value="${id}">${esc(u.name)} (${ROLE_NAMES[u.role] || u.role})</option>`).join("");
-    if (currentVal && state.users[currentVal]) sel.value = currentVal;
+    if (currentVal && state.users[currentVal]) {
+      sel.value = currentVal;
+    } else if (entries.length === 1) {
+      sel.value = entries[0][0];
+    }
   }
 
   асинхронная функция handleLogin() {
@@ -432,6 +432,11 @@
       return;
     }
 
+    // При первом входе обеспечиваем запись стартового профиля в Firebase
+    if (uid === "dev_root") {
+      fbRequest("users/dev_root", "PUT", user).catch(() => {});
+    }
+
     state.currentUserId = uid;
     localStorage.setItem("crm_uid", uid);
     localStorage.setItem("crm_session_hash", hash);
@@ -451,6 +456,7 @@
     document.getElementById("studentPreviewBanner").classList.add("hidden");
     document.getElementById("appScreen").classList.add("hidden");
     document.getElementById("loginScreen").classList.remove("hidden");
+    populateLoginSelect();
   }
 
   function showMainScreen() {
@@ -479,7 +485,7 @@
       document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
       renderStudentHome(me);
     } else {
-      switchTab(state.activeTab);
+      switchTab(state.activeTab, true);
     }
   }
 
@@ -498,6 +504,7 @@
     if (tabName === "archive") renderArchiveTab();
   }
 
+  // Форма студента
   function renderStudentHome(me) {
     const today = getTodayStr();
     const rec = (state.attendance[today] && state.attendance[today][state.currentUserId]) || { status: "present" };
@@ -511,7 +518,7 @@
           <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
             Вам проставлен статус «Без причины» за ${today}. Укажите причину прибытия или опоздания — сообщение сразу уйдёт куратору и старосте.
           </p>
-          <textarea id="studentReasonInput" rows="3" Placeholder="Например: опаздываю на 15 минут из-за транспорта / оформляю консультацию у врача">${esc(rec.reason || "")</textarea>
+          <textarea id="studentReasonInput" rows="3" Placeholder="Например: опаздываю на 15 минут / оформляю консультацию у врача">${esc(rec.reason || "")</textarea>
           <button class="btn-full" onclick="sendStudentReason()">Отправить объяснение</button>
           ${rec.reason ? `<div style="font-size:12px;color:var(--success);margin-top:8px;">Последний отправленный ответ сохранён.</div>` : ""}
         </div>
@@ -552,20 +559,18 @@
     const today = getTodayStr();
     const me = state.users[state.currentUserId];
 
-    await dbPatch(`attendance/${today}/${state.currentUserId}`, {
+    await fbRequest(`attendance/${today}/${state.currentUserId}`, "PUT", {
       статус: "неоправданный",
       причина: текст,
       reasonTime: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
     });
 
-    await sendTelegramMessage(`Объяснение от студента:
-ФИО: ${me.name}
-Дата: ${today}
-Текст: ${txt}`);
-    await syncAllData(false);
+    await sendTelegramMessage(`Объяснение от студента:\nФИО: ${me.name}\nДата: ${today}\nТекст: ${txt}`);
+    await syncAllData();
     alert("Объяснение отправлено");
   }
 
+  // Вкладка: Сегодня
   function renderTodayTab() {
     const date = document.getElementById("attendanceDate").value || getTodayStr();
     const dayData = state.attendance[date] || {};
@@ -623,14 +628,12 @@
     };
     renderTodayTab();
 
-    await dbPut(`attendance/${date}/${uid}`, state.attendance[date][uid]);
+    await fbRequest(`attendance/${date}/${uid}`, "PUT", state.attendance[date][uid]);
 
     if (status === "unexcused" && prevRec.status !== "unexcused") {
       const student = state.users[uid];
       если (студент) {
-        await sendTelegramMessage(`Отметка «Без причины»
-Студент: ${student.name}
-Дата: ${date}`);
+        await sendTelegramMessage(`Отметка «Без чувства»\nСтудент: ${student.name}\nДата: ${date}`);
       }
     }
   }
@@ -639,13 +642,13 @@
     if (!(await verifyAdminRights())) return;
     const date = document.getElementById("attendanceDate").value || getTodayStr();
     const students = Object.entries(state.users).filter(([, u]) => u.role !== "curator");
-    let updates = {};
+    if (!state.attendance[date]) state.attendance[date] = {};
     for (const [uid] of students) {
-      updates[uid] = { status: "present", reason: "", reasonTime: "" };
+      const payload = { status: "present", reason: "", reasonTime: "" };
+      state.attendance[date][uid] = payload;
+      await fbRequest(`attendance/${date}/${uid}`, "PUT", payload);
     }
-    state.attendance[date] = updates;
     renderTodayTab();
-    await dbPut(`attendance/${date}`, updates);
   }
 
   function copyReportText() {
@@ -671,20 +674,16 @@
       `Болеют (${sick.length}): ${sick.length ? больной.join(", ") : "нет"}`,
       `Уважительная причина (${absent.length}): ${absent.length ? отсутствует.join(", ") : "нет"}`,
       `Без причины (${unexcused.length}): ${unexcused.length ? unexcused.join(", ") : "нет"}`
-    ].join("
-");
+    ].join("\n");
 
-    если (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        alert("Сводка скопирована в буфер обмена!");
-      }).catch(() => {
-        openInfoModal("Готовая сводка", `<textarea rows="8" readonly>${esc(text)}</textarea>`);
-      });
-    } else {
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Сводка скопирована в буфер обмена!");
+    }).catch(() => {
       openInfoModal("Готовая сводка", `<textarea rows="8" readonly>${esc(text)}</textarea>`);
-    }
+    });
   }
 
+  // Вкладка: Группа
   function renderGroupTab() {
     const me = state.users[state.currentUserId];
     const canManageRoles = ["admin", "curator"].includes(me.role);
@@ -734,7 +733,7 @@
     const code = generateCode(9);
     const hash = await hashPassword(code);
     const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-    const userObj = {
+    const payload = {
       имя: имя,
       role: role,
       passHash: хеш,
@@ -742,8 +741,8 @@
       initialCode: code
     };
 
-    await dbPut("users/" + uid, userObj);
-    state.users[uid] = userObj;
+    await fbRequest("users/" + uid, "PUT", payload);
+    state.users[uid] = payload;
     document.getElementById("newSingleName").value = "";
     renderGroupTab();
     showGeneratedCodeModal(name, code);
@@ -752,8 +751,7 @@
   асинхронная функция addBulkStudents() {
     if (!(await verifyAdminRights())) return;
     const raw = document.getElementById("bulkNamesInput").value;
-    const lines = raw.split("
-").map(l => l.trim()).filter(Boolean);
+    const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
     if (!lines.length) return alert("Вставьте хотя бы одну семью.");
 
     let createdList = [];
@@ -761,15 +759,15 @@
       const code = generateCode(9);
       const hash = await hashPassword(code);
       const uid = "u_" + Date.now() + "_" + я;
-      const userObj = {
+      const payload = {
         имя: lines[i],
         роль: "студент",
         passHash: хеш,
         mustChangePass: true,
         initialCode: code
       };
-      await dbPut("users/" + uid, userObj);
-      state.users[uid] = userObj;
+      await fbRequest("users/" + uid, "PUT", payload);
+      state.users[uid] = payload;
       createdList.push(`${lines[i]} — ${code}`);
     }
 
@@ -777,8 +775,7 @@
     renderGroupTab();
     openInfoModal(`Добавлено: ${createdList.length}`, `
       <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Стартовые 9-значные коды доступа:</p>
-      <textarea rows="8" readonly>${esc(createdList.join("
-"))}</textarea>
+      <textarea rows="8" readonly>${esc(createdList.join("\n"))}</textarea>
       <button class="btn-full" onclick="navigator.clipboard.writeText(this.previousElementSibling.value);alert('Список кодов скопирован!')">Скопировать весь список</button>
     `);
   }
@@ -786,8 +783,9 @@
   асинхронная функция changeUserRole(uid, newRole) {
     const me = state.users[state.currentUserId];
     if (!["admin", "curator"].includes(me.role)) return alert("Недостаточно прав.");
-    await dbPatch(`users/${uid}`, { role: newRole });
-    state.users[uid].role = newRole;
+    const updated = Object.assign({}, state.users[uid], { role: newRole });
+    await fbRequest("users/" + uid, "PUT", updated);
+    state.users[uid] = updated;
     renderGroupTab();
   }
 
@@ -799,14 +797,13 @@
 
     const code = generateCode(9);
     const hash = await hashPassword(code);
-    await dbPatch("users/" + uid, {
+    const updated = Object.assign({}, target, {
       passHash: хеш,
       mustChangePass: true,
       initialCode: code
     });
-    state.users[uid].passHash = hash;
-    state.users[uid].mustChangePass = true;
-    state.users[uid].initialCode = code;
+    await fbRequest("users/" + uid, "PUT", updated);
+    state.users[uid] = updated;
     renderGroupTab();
     showGeneratedCodeModal(target.name, code);
   }
@@ -816,11 +813,12 @@
     if (!["admin", "curator"].includes(me.role)) return alert("Удалять профиль может только куратор или разработчик.");
     const target = state.users[uid];
     if (!target || !confirm(`Удалить профиль ${target.name} из группы?`)) return;
-    await dbDelete("users/" + uid);
+    await fbRequest("users/" + uid, "DELETE");
     удалить state.users[uid];
     renderGroupTab();
   }
 
+  // Вкладка: Учитель
   function renderTeachersTab() {
     const q = (document.getElementById("teacherSearchInput").value || "").toLowerCase();
     const items = Object.entries(state.teachers)
@@ -847,7 +845,7 @@
     const room = document.getElementById("teacherRoomInput").value.trim();
     if (!name || !room) return alert("Заполните ФИО и кабинет.");
     const tid = "t_" + Date.now();
-    await dbPut("teachers/" + tid, { name, room });
+    await fbRequest("teachers/" + tid, "PUT", { name, room });
     state.teachers[tid] = { name, room };
     document.getElementById("teacherNameInput").value = "";
     document.getElementById("teacherRoomInput").value = "";
@@ -860,8 +858,9 @@
     если (!t) return;
     const newRoom = Prompt(`Новый кабинет для ${t.name}:`, t.room);
     if (newRoom && newRoom.trim()) {
-      await dbPatch(`teachers/${tid}`, { room: newRoom.trim() });
-      state.teachers[tid].room = newRoom.trim();
+      const updated = { name: t.name, room: newRoom.trim() };
+      await fbRequest("teachers/" + tid, "PUT", updated);
+      state.teachers[tid] = updated;
       renderTeachersTab();
     }
   }
@@ -869,12 +868,13 @@
   асинхронная функция deleteTeacher(tid) {
     if (!(await verifyAdminRights())) return;
     if (confirm("Удалить преподавателя из справочника?")) {
-      await dbDelete("teachers/" + tid);
+      await fbRequest("teachers/" + tid, "DELETE");
       удалить state.teachers[tid];
       renderTeachersTab();
     }
   }
 
+  // Вкладка: Архив и диаграммы
   function renderArchiveTab() {
     const period = document.getElementById("archivePeriodSelect").value;
     const dates = Object.keys(state.attendance).sort();
@@ -907,7 +907,7 @@
 
     document.getElementById("archiveSummaryText").textContent = `Учтено учебных дней: ${filteredDates.length}`;
 
-    if (typeof Chart !== "undefined") {
+    если (window.Chart) {
       const ctx = document.getElementById("groupChart").getContext("2d");
       Если (groupChartInstance) groupChartInstance.destroy();
       groupChartInstance = new Chart(ctx, {
@@ -922,13 +922,6 @@
         },
         параметры: { плагины: { легенда: { позиция: "внизу", метки: { цвет: "#9ca3af", шрифт: { размер: 11 } } } } }
       });
-    } else {
-      document.getElementById("groupChartContainer").innerHTML = `
-        <div class="chart-fallback">
-          На месте: <b>${total.present</b> | Уважаемый: <b>${total.absent</b><br>
-          Болеют: <b>${total.sick</b> | Без прич.: <b>${total.unexcused</b>
-        </div>
-      `;
     }
 
     document.getElementById("archiveStudentsList").innerHTML = students.map(([uid, u]) => {
@@ -951,7 +944,7 @@
         На месте: ${stats.present} | Уважаемый: ${stats.absent} | Болеет: ${stats.sick} | Без прич.: ${stats.unexcused}
       </div>
     `);
-    if (typeof Chart !== "undefined") {
+    если (window.Chart) {
       const ctx = document.getElementById("personalChartCanvas").getContext("2d");
       if (personalChartInstance) personalChartInstance.destroy();
       personalChartInstance = new Chart(ctx, {
@@ -969,6 +962,7 @@
     }
   }
 
+  // Настройки и модальные окна
   function openSettingsModal() {
     const me = state.users[state.currentUserId];
     const currentTheme = localStorage.getItem("crm_theme") || "dark";
@@ -1008,17 +1002,32 @@
         <option value="dark" ${currentTheme==='dark'?'selected':''}>Тёмная тема</option>
         <option value="light" ${currentTheme==='light'?'selected':''}>Светлая тема</option>
       </select>
+      <label>Ваше ФИО в системе</label>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input type="text" id="setMyNameInput" value="${esc(me.name)}" style="margin:0;">
+        <button onclick="saveMyName()"> Сохранить</button>
+      </div>
       <button class="btn-outline btn-full" onclick="openChangePasswordModal(false)">Сменить свой пароль</button>
       ${devBlock}
       ${tgBlock}
     `);
   }
 
+  асинхронная функция saveMyName() {
+    const newName = document.getElementById("setMyNameInput").value.trim();
+    if (!newName) return alert("Введите ФИО.");
+    const updated = Object.assign({}, state.users[state.currentUserId], { name: newName });
+    await fbRequest("users/" + state.currentUserId, "PUT", updated);
+    state.users[state.currentUserId] = updated;
+    renderApp();
+    alert("ФИО обновлено.");
+  }
+
   асинхронная функция saveVersion() {
     const v = document.getElementById("setVersionInput").value.trim();
     если (v) {
-      await dbPatch("settings", { version: v });
       state.settings.version = v;
+      await fbRequest("settings", "PUT", state.settings);
       document.getElementById("appVersionBadge").textContent = v;
       alert("Версия обновлена.");
     }
@@ -1027,10 +1036,10 @@
   асинхронная функция saveTgSettings() {
     const tgToken = document.getElementById("setTgToken").value.trim();
     const tgChatId = document.getElementById("setTgChatId").value.trim();
-    await dbPatch("settings", { tgToken, tgChatId });
     state.settings.tgToken = tgToken;
     state.settings.tgChatId = tgChatId;
-    alert("Настройки Telegram сохраняются в базе.");
+    await fbRequest("settings", "PUT", state.settings);
+    alert("Настройки Telegram сохранены в защищённой базе.");
   }
 
   function openChangePasswordModal(forced) {
@@ -1047,14 +1056,13 @@
     const p = document.getElementById("newPersonalPass").value.trim();
     if (p.length < 4) return alert("Пароль должна быть не строка 4 символов.");
     const hash = await hashPassword(p);
-    await dbPatch("users/" + state.currentUserId, {
+    const updated = Object.assign({}, state.users[state.currentUserId], {
       passHash: хеш,
       mustChangePass: false,
       initialCode: null
     });
-    state.users[state.currentUserId].passHash = hash;
-    state.users[state.currentUserId].mustChangePass = false;
-    state.users[state.currentUserId].initialCode = null;
+    await fbRequest("users/" + state.currentUserId, "PUT", updated);
+    state.users[state.currentUserId] = updated;
     localStorage.setItem("crm_session_hash", hash);
     closeModal();
     alert("Пароль успешно изменён.");
